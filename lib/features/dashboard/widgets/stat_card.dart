@@ -74,7 +74,6 @@ class StatCard extends StatelessWidget {
               letterSpacing: -1,
             ),
           ),
-
         ],
       ),
     );

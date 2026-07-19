@@ -40,16 +40,36 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
   // ─── Question Form ────────────────────────────────────────────────────────────
   void _showQuestionForm({Map<String, dynamic>? question}) {
     int selectedCorrect = question?['correctIndex'] ?? 0;
+    final TextEditingController textController = TextEditingController(text: question?['text'] ?? '');
 
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => ModernDialog(
           title: question == null ? 'إضافة سؤال جديد' : 'تعديل السؤال',
-          onSave: () => Navigator.pop(context),
+          onSave: () {
+             if (question == null) {
+               setState(() {
+                 _questions.add({
+                   'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                   'text': textController.text.isNotEmpty ? textController.text : 'سؤال جديد',
+                   'options': ['خيار 1', 'خيار 2', 'خيار 3', 'خيار 4'],
+                   'correctIndex': selectedCorrect,
+                   'imageUrl': null,
+                 });
+               });
+             } else {
+               setState(() {
+                 question['text'] = textController.text.isNotEmpty ? textController.text : question['text'];
+                 question['correctIndex'] = selectedCorrect;
+               });
+             }
+             Navigator.pop(context);
+          },
           width: 620,
           children: [
-            const CustomTextField(
+            CustomTextField(
+              controller: textController,
               label: 'نص السؤال',
               hint: 'اكتب السؤال بوضوح...',
               maxLines: 2,
@@ -192,14 +212,19 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
       ),
       body: _questions.isEmpty
           ? _buildEmptyState()
-          : ListView.builder(
-              padding: const EdgeInsets.all(28),
-              itemCount: _questions.length,
-              itemBuilder: (context, i) => _QuestionCard(
-                question: _questions[i],
-                number: i + 1,
-                onEdit: () => _showQuestionForm(question: _questions[i]),
-                onDelete: () => _confirmDelete(_questions[i]['id']),
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(28),
+                  itemCount: _questions.length,
+                  itemBuilder: (context, i) => _QuestionCard(
+                    question: _questions[i],
+                    number: i + 1,
+                    onEdit: () => _showQuestionForm(question: _questions[i]),
+                    onDelete: () => _confirmDelete(_questions[i]['id']),
+                  ),
+                ),
               ),
             ),
     );
@@ -316,14 +341,17 @@ class _QuestionCard extends StatelessWidget {
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
             padding: const EdgeInsets.all(16),
-            child: GridView.count(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 10,
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 450,
+                mainAxisExtent: 48,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: options.length,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 4.5,
-              children: List.generate(options.length, (i) {
+              itemBuilder: (context, i) {
                 final isCorrect = i == correctIndex;
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -352,14 +380,14 @@ class _QuestionCard extends StatelessWidget {
                                 style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.textSecondary),
                               ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           options[i],
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: isCorrect ? AppColors.statGreen : AppColors.textPrimary,
-                            fontWeight: isCorrect ? FontWeight.w700 : FontWeight.normal,
+                            fontWeight: isCorrect ? FontWeight.w700 : FontWeight.w600,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -367,7 +395,7 @@ class _QuestionCard extends StatelessWidget {
                     ],
                   ),
                 );
-              }),
+              },
             ),
           ),
         ],

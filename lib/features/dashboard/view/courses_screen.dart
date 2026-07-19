@@ -50,15 +50,51 @@ class _CoursesScreenState extends State<CoursesScreen> {
   void _showCourseForm({Map<String, dynamic>? course}) {
     bool isLocked = course?['isLocked'] ?? false;
     String selectedUniversity = course?['universityId'] ?? 'uni_1';
+    final TextEditingController nameController = TextEditingController(text: course?['title'] ?? '');
+    final TextEditingController categoryController = TextEditingController(text: course?['category'] ?? '');
+    final TextEditingController priceController = TextEditingController(text: course?['price']?.replaceAll(' ر.س', '') ?? '');
+
+    String getUniversityName(String id) {
+      if (id == 'uni_1') return 'جامعة الملك سعود';
+      if (id == 'uni_2') return 'جامعة الملك عبدالعزيز';
+      return 'جامعة أخرى';
+    }
 
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => ModernDialog(
           title: course == null ? 'إضافة كورس جديد' : 'تعديل الكورس',
-          onSave: () => Navigator.pop(context),
+          onSave: () {
+            if (course == null) {
+              setState(() {
+                _courses.insert(0, {
+                  'id': 'c_${DateTime.now().millisecondsSinceEpoch}',
+                  'title': nameController.text.isNotEmpty ? nameController.text : 'كورس جديد',
+                  'universityId': selectedUniversity,
+                  'universityName': getUniversityName(selectedUniversity),
+                  'category': categoryController.text.isNotEmpty ? categoryController.text : 'عام',
+                  'price': '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س',
+                  'enrolledCount': 0,
+                  'thumbnailUrl': 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                  'isLocked': isLocked,
+                });
+              });
+            } else {
+              setState(() {
+                course['title'] = nameController.text.isNotEmpty ? nameController.text : course['title'];
+                course['category'] = categoryController.text.isNotEmpty ? categoryController.text : course['category'];
+                course['price'] = '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س';
+                course['isLocked'] = isLocked;
+                course['universityId'] = selectedUniversity;
+                course['universityName'] = getUniversityName(selectedUniversity);
+              });
+            }
+            Navigator.pop(context);
+          },
           children: [
-            const CustomTextField(
+            CustomTextField(
+              controller: nameController,
               label: 'اسم الكورس',
               hint: 'مثال: كورس الكيمياء العضوية',
               prefixIcon: Icons.menu_book_rounded,
@@ -87,15 +123,16 @@ class _CoursesScreenState extends State<CoursesScreen> {
                         color: AppColors.textSecondary,
                       ),
                     ),
+                    isExpanded: true,
                     initialValue: selectedUniversity,
                     items: const [
                       DropdownMenuItem(
                         value: 'uni_1',
-                        child: Text('جامعة بغداد'),
+                        child: Text('جامعة الملك سعود', overflow: TextOverflow.ellipsis),
                       ),
                       DropdownMenuItem(
                         value: 'uni_2',
-                        child: Text('الجامعة المستنصرية'),
+                        child: Text('جامعة الملك عبدالعزيز', overflow: TextOverflow.ellipsis),
                       ),
                     ],
                     onChanged: (v) =>
@@ -103,8 +140,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: CustomTextField(
+                    controller: categoryController,
                     label: 'القسم / التصنيف',
                     hint: 'مثال: طب عام',
                     prefixIcon: Icons.category_rounded,
@@ -113,9 +151,10 @@ class _CoursesScreenState extends State<CoursesScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            const CustomTextField(
+            CustomTextField(
+              controller: priceController,
               label: 'السعر',
-              hint: 'مثال: 50,000',
+              hint: 'مثال: 50',
               prefixIcon: Icons.attach_money_rounded,
             ),
             const SizedBox(height: 16),
@@ -364,7 +403,7 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()..translate(0.0, _hovered ? -8.0 : 0.0),
+        transform: Matrix4.translationValues(0.0, _hovered ? -8.0 : 0.0, 0.0),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),

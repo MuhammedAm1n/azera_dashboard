@@ -36,32 +36,54 @@ class _MainLayoutState extends State<MainLayout> {
     'الاختبارات',
   ];
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
+
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.background,
+      drawer: isDesktop
+          ? null
+          : Drawer(
+              width: 256,
+              child: Sidebar(
+                selectedIndex: _selectedIndex,
+                onItemSelected: (i) {
+                  setState(() => _selectedIndex = i);
+                  Navigator.pop(context); // Close drawer
+                },
+              ),
+            ),
       body: Row(
         children: [
-          // ── Sidebar ───────────────────────────────────────────
-          SizedBox(
-            width: 256,
-            child: Sidebar(
-              selectedIndex: _selectedIndex,
-              onItemSelected: (i) => setState(() => _selectedIndex = i),
+          // ── Sidebar (Desktop only) ─────────────────────────────
+          if (isDesktop)
+            SizedBox(
+              width: 256,
+              child: Sidebar(
+                selectedIndex: _selectedIndex,
+                onItemSelected: (i) => setState(() => _selectedIndex = i),
+              ),
             ),
-          ),
 
           // ── Main content area ─────────────────────────────────
           Expanded(
             child: Column(
               children: [
                 // ── Top Bar ──────────────────────────────────────
-                _TopBar(title: _titles[_selectedIndex]),
+                _TopBar(
+                  title: _titles[_selectedIndex],
+                  showMenu: !isDesktop,
+                  onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                ),
 
                 // ── Screen Content ───────────────────────────────
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(28),
+                    padding: EdgeInsets.all(isDesktop ? 28.0 : 16.0),
                     child: _screens[_selectedIndex],
                   ),
                 ),
@@ -76,19 +98,33 @@ class _MainLayoutState extends State<MainLayout> {
 
 class _TopBar extends StatelessWidget {
   final String title;
-  const _TopBar({required this.title});
+  final bool showMenu;
+  final VoidCallback? onMenuPressed;
+
+  const _TopBar({
+    required this.title,
+    this.showMenu = false,
+    this.onMenuPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
       ),
       child: Row(
         children: [
+          if (showMenu) ...[
+            IconButton(
+              icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+              onPressed: onMenuPressed,
+            ),
+            const SizedBox(width: 12),
+          ],
           // ── Page title ───────────────────────────────────────
           Text(
             title,

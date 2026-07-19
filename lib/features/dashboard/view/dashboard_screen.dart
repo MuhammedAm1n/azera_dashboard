@@ -7,68 +7,70 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // ── Welcome banner ────────────────────────────────────────
-        _WelcomeBanner(),
-        const SizedBox(height: 28),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Welcome banner ────────────────────────────────────────
+          _WelcomeBanner(),
+          const SizedBox(height: 28),
 
-        // ── Stat cards ────────────────────────────────────────────
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final count = constraints.maxWidth > 1100
-                ? 4
-                : (constraints.maxWidth > 700 ? 2 : 1);
-            return GridView.count(
-              crossAxisCount: count,
-              crossAxisSpacing: 20,
-              mainAxisSpacing: 20,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 2.0,
-              children: const [
-                StatCard(
-                  title: 'الجامعات',
-                  value: '4',
-                  icon: Icons.account_balance_rounded,
-                  iconColor: AppColors.statPurple,
-                ),
-                StatCard(
-                  title: 'الكورسات',
-                  value: '12',
-                  icon: Icons.menu_book_rounded,
-                  iconColor: AppColors.statBlue,
-                ),
-                StatCard(
-                  title: 'الطلاب',
-                  value: '1,290',
-                  icon: Icons.people_alt_rounded,
-                  iconColor: AppColors.statGreen,
-                ),
-                StatCard(
-                  title: 'طلبات الانضمام',
-                  value: '27',
-                  icon: Icons.inbox_rounded,
-                  iconColor: AppColors.statOrange,
-                ),
-              ],
-            );
-          },
-        ),
+          // ── Stat cards ────────────────────────────────────────────
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final count = constraints.maxWidth > 1100
+                  ? 4
+                  : (constraints.maxWidth > 700 ? 2 : 1);
+              return GridView.count(
+                crossAxisCount: count,
+                crossAxisSpacing: 20,
+                mainAxisSpacing: 20,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 2.0,
+                children: const [
+                  StatCard(
+                    title: 'الجامعات',
+                    value: '4',
+                    icon: Icons.account_balance_rounded,
+                    iconColor: AppColors.statPurple,
+                  ),
+                  StatCard(
+                    title: 'الكورسات',
+                    value: '12',
+                    icon: Icons.menu_book_rounded,
+                    iconColor: AppColors.statBlue,
+                  ),
+                  StatCard(
+                    title: 'الطلاب',
+                    value: '1,290',
+                    icon: Icons.people_alt_rounded,
+                    iconColor: AppColors.statGreen,
+                  ),
+                  StatCard(
+                    title: 'طلبات الانضمام',
+                    value: '27',
+                    icon: Icons.inbox_rounded,
+                    iconColor: AppColors.statOrange,
+                  ),
+                ],
+              );
+            },
+          ),
 
-        const SizedBox(height: 28),
+          const SizedBox(height: 28),
 
-        // ── Bottom row ────────────────────────────────────────────
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Recent requests panel
-            Expanded(flex: 3, child: _RecentRequestsPanel()),
-            const SizedBox(width: 20),
-          ],
-        ),
-      ],
+          // ── Bottom row ────────────────────────────────────────────
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Recent requests panel
+              Expanded(flex: 3, child: _RecentRequestsPanel()),
+              const SizedBox(width: 20),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -326,53 +328,4 @@ class _RequestRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ActionTile extends StatelessWidget {
-  final _Action action;
-  const _ActionTile({required this.action});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: ListTile(
-        dense: true,
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: action.color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(action.icon, color: action.color, size: 18),
-        ),
-        title: Text(
-          action.label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        trailing: const Icon(
-          Icons.arrow_forward_ios,
-          size: 14,
-          color: AppColors.textSecondary,
-        ),
-        onTap: () {},
-      ),
-    );
-  }
-}
-
-class _Action {
-  final IconData icon;
-  final String label;
-  final Color color;
-  const _Action({required this.icon, required this.label, required this.color});
 }

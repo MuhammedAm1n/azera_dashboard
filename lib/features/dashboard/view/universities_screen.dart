@@ -12,43 +12,73 @@ class UniversitiesScreen extends StatefulWidget {
 
 class _UniversitiesScreenState extends State<UniversitiesScreen> {
   String _search = '';
-  
+
   // Adapted to match UniversityModel
   final List<Map<String, dynamic>> _universities = [
     {
       'id': 'uni_1',
       'name': 'جامعة الملك سعود',
       'courseCount': 42,
-      'logoUrl': 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400&q=80',
+      'logoUrl':
+          'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400&q=80',
     },
     {
       'id': 'uni_2',
       'name': 'جامعة الملك عبدالعزيز',
       'courseCount': 28,
-      'logoUrl': 'https://images.unsplash.com/photo-1562774053-701939374585?w=400&q=80',
+      'logoUrl':
+          'https://images.unsplash.com/photo-1562774053-701939374585?w=400&q=80',
     },
     {
       'id': 'uni_3',
       'name': 'جامعة الملك فهد للبترول والمعادن',
       'courseCount': 15,
-      'logoUrl': 'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=400&q=80',
+      'logoUrl':
+          'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=400&q=80',
     },
   ];
 
   void _showUniversityForm({Map<String, dynamic>? university}) {
+    final TextEditingController nameController = TextEditingController(
+      text: university?['name'] ?? '',
+    );
+
     showDialog(
       context: context,
       builder: (context) => ModernDialog(
         title: university == null ? 'إضافة جامعة جديدة' : 'تعديل الجامعة',
-        onSave: () => Navigator.pop(context),
-        children: const [
+        onSave: () {
+          if (university == null) {
+            setState(() {
+              _universities.insert(0, {
+                'id': 'u_${DateTime.now().millisecondsSinceEpoch}',
+                'name': nameController.text.isNotEmpty
+                    ? nameController.text
+                    : 'جامعة جديدة',
+                'logoUrl':
+                    'https://ui-avatars.com/api/?name=${Uri.encodeComponent(nameController.text.isNotEmpty ? nameController.text : 'U')}&background=random',
+                'students': 0,
+                'courses': 0,
+              });
+            });
+          } else {
+            setState(() {
+              university['name'] = nameController.text.isNotEmpty
+                  ? nameController.text
+                  : university['name'];
+            });
+          }
+          Navigator.pop(context);
+        },
+        children: [
           CustomTextField(
+            controller: nameController,
             label: 'اسم الجامعة',
-            hint: 'مثال: جامعة بغداد',
+            hint: 'مثال: جامعة الملك سعود',
             prefixIcon: Icons.account_balance_rounded,
           ),
-          SizedBox(height: 16),
-          CustomTextField(
+          const SizedBox(height: 16),
+          const CustomTextField(
             label: 'رابط الشعار (logoUrl)',
             hint: 'أدخل رابط صورة الشعار',
             prefixIcon: Icons.image_rounded,
@@ -61,7 +91,9 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
   @override
   Widget build(BuildContext context) {
     final filtered = _universities
-        .where((u) => _search.isEmpty || (u['name'] as String).contains(_search))
+        .where(
+          (u) => _search.isEmpty || (u['name'] as String).contains(_search),
+        )
         .toList();
 
     return Column(
@@ -97,12 +129,20 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
             ElevatedButton.icon(
               onPressed: () => _showUniversityForm(),
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('إضافة جامعة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: const Text(
+                'إضافة جامعة',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 elevation: 0,
               ),
             ),
@@ -133,7 +173,10 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
                   color: AppColors.primaryLight.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.search_rounded, color: AppColors.primary),
+                child: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -159,9 +202,20 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.account_balance_rounded, size: 64, color: AppColors.textMuted.withValues(alpha: 0.5)),
+                      Icon(
+                        Icons.account_balance_rounded,
+                        size: 64,
+                        color: AppColors.textMuted.withValues(alpha: 0.5),
+                      ),
                       const SizedBox(height: 16),
-                      const Text('لا توجد جامعات مطابقة', style: TextStyle(color: AppColors.textSecondary, fontSize: 18, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'لا توجد جامعات مطابقة',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 )
@@ -192,7 +246,10 @@ class _UniversityPremiumCard extends StatefulWidget {
   final Map<String, dynamic> university;
   final VoidCallback onEdit;
 
-  const _UniversityPremiumCard({required this.university, required this.onEdit});
+  const _UniversityPremiumCard({
+    required this.university,
+    required this.onEdit,
+  });
 
   @override
   State<_UniversityPremiumCard> createState() => _UniversityPremiumCardState();
@@ -211,12 +268,14 @@ class _UniversityPremiumCardState extends State<_UniversityPremiumCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()..translate(0.0, _hovered ? -6.0 : 0.0),
+        transform: Matrix4.translationValues(0.0, _hovered ? -6.0 : 0.0, 0.0),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: _hovered ? AppColors.primary.withValues(alpha: 0.3) : AppColors.border,
+            color: _hovered
+                ? AppColors.primary.withValues(alpha: 0.3)
+                : AppColors.border,
             width: _hovered ? 2 : 1,
           ),
           boxShadow: [
@@ -242,9 +301,13 @@ class _UniversityPremiumCardState extends State<_UniversityPremiumCard> {
                   Image.network(
                     u['logoUrl'],
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (context, error, stackTrace) => Container(
                       color: AppColors.primaryLight.withValues(alpha: 0.5),
-                      child: const Icon(Icons.account_balance_rounded, size: 48, color: AppColors.primary),
+                      child: const Icon(
+                        Icons.account_balance_rounded,
+                        size: 48,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                   Container(
@@ -252,7 +315,10 @@ class _UniversityPremiumCardState extends State<_UniversityPremiumCard> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.8)],
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.8),
+                        ],
                       ),
                     ),
                   ),
@@ -262,7 +328,11 @@ class _UniversityPremiumCardState extends State<_UniversityPremiumCard> {
                     left: 16,
                     child: Text(
                       u['name'],
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
+                        color: Colors.white,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -279,7 +349,11 @@ class _UniversityPremiumCardState extends State<_UniversityPremiumCard> {
                           borderRadius: BorderRadius.circular(8),
                           child: const Padding(
                             padding: EdgeInsets.all(8.0),
-                            child: Icon(Icons.edit_rounded, size: 18, color: AppColors.primary),
+                            child: Icon(
+                              Icons.edit_rounded,
+                              size: 18,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -300,16 +374,34 @@ class _UniversityPremiumCardState extends State<_UniversityPremiumCard> {
                         color: AppColors.primaryLight.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.menu_book_rounded, color: AppColors.primary, size: 20),
+                      child: const Icon(
+                        Icons.menu_book_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text('إجمالي الكورسات', style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'إجمالي الكورسات',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text('${u['courseCount']} كورس', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.textPrimary)),
+                        Text(
+                          '${u['courseCount']} كورس',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                       ],
                     ),
                   ],
