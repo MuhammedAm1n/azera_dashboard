@@ -128,8 +128,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // ── Header ─────────────────────────────────────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: 16,
+          runSpacing: 16,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             const Column(
               crossAxisAlignment: CrossAxisAlignment.start,

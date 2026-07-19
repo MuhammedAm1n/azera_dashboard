@@ -65,9 +65,11 @@ class _StudentsScreenState extends State<StudentsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.end,
+        Wrap(
+          spacing: 16,
+          runSpacing: 16,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,59 +106,67 @@ class _StudentsScreenState extends State<StudentsScreen> {
           ],
         ),
         const SizedBox(height: 32),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Container(
+                width: constraints.maxWidth < 500 ? 500 : constraints.maxWidth,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.search_rounded,
-                  size: 22,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: TextField(
-                  onChanged: (v) => setState(() => _search = v),
-                  textDirection: TextDirection.rtl,
-                  decoration: const InputDecoration(
-                    hintText:
-                        'ابحث عن طالب بالاسم، رقم الهاتف، أو اسم الجامعة...',
-                    hintStyle: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
                     ),
-                    border: InputBorder.none,
-                    isDense: true,
-                  ),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+                  ],
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.search_rounded,
+                        size: 22,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextField(
+                        onChanged: (v) => setState(() => _search = v),
+                        textDirection: TextDirection.rtl,
+                        decoration: const InputDecoration(
+                          hintText:
+                              'ابحث عن طالب بالاسم، رقم الهاتف، أو اسم الجامعة...',
+                          hintStyle: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
         const SizedBox(height: 24),
         Expanded(
@@ -174,51 +184,61 @@ class _StudentsScreenState extends State<StudentsScreen> {
               ],
             ),
             clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 18,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.background,
-                        AppColors.surface,
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                    border: const Border(
-                      bottom: BorderSide(color: AppColors.border, width: 2),
-                    ),
-                  ),
-                  child: const Row(
-                    children: [
-                      Expanded(flex: 3, child: _HeaderCell('الطالب')),
-                      Expanded(flex: 2, child: _HeaderCell('معلومات التواصل')),
-                      Expanded(flex: 2, child: _HeaderCell('الجامعة')),
-                      SizedBox(width: 120),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.builder(
-                          itemCount: filtered.length,
-                          itemBuilder: (context, index) {
-                            final s = filtered[index];
-                            final isLast = index == filtered.length - 1;
-                            return _PremiumStudentRow(
-                              student: s,
-                              isLast: isLast,
-                            );
-                          },
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: constraints.maxWidth > 800 ? constraints.maxWidth : 800,
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 18,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.background,
+                                AppColors.surface,
+                              ],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                            ),
+                            border: const Border(
+                              bottom: BorderSide(color: AppColors.border, width: 2),
+                            ),
+                          ),
+                          child: const Row(
+                            children: [
+                              Expanded(flex: 3, child: _HeaderCell('الطالب')),
+                              Expanded(flex: 2, child: _HeaderCell('معلومات التواصل')),
+                              Expanded(flex: 2, child: _HeaderCell('الجامعة')),
+                              SizedBox(width: 120),
+                            ],
+                          ),
                         ),
-                ),
-              ],
+                        Expanded(
+                          child: filtered.isEmpty
+                              ? _buildEmptyState()
+                              : ListView.builder(
+                                  itemCount: filtered.length,
+                                  itemBuilder: (context, index) {
+                                    final s = filtered[index];
+                                    final isLast = index == filtered.length - 1;
+                                    return _PremiumStudentRow(
+                                      student: s,
+                                      isLast: isLast,
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
