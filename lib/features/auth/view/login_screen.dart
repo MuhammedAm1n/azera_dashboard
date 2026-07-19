@@ -45,12 +45,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   image: DecorationImage(
-                    image: const NetworkImage(
-                      'https://images.unsplash.com/photo-1516321497487-e288fb19713f?q=80&w=2070&auto=format&fit=crop',
-                    ),
+                    image: const AssetImage('assets/images/background.jpg'),
                     fit: BoxFit.cover,
                     colorFilter: ColorFilter.mode(
-                      AppColors.primaryDark.withValues(alpha: 0.8),
+                      AppColors.primaryDark.withValues(alpha: 0.85),
                       BlendMode.srcOver,
                     ),
                   ),
@@ -61,20 +59,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.school_rounded,
-                          size: 64,
-                          color: Colors.white,
-                        ),
+                      Image.asset(
+                        'assets/icons/AzLogo.webp',
+                        height: 100,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(height: 32),
                       const Text(
@@ -87,12 +75,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        'أهلاً بك في لوحة تحكم منصة أز إيرا التعليمية. قم بإدارة الكورسات، الطلاب، والجامعات بكل سهولة واحترافية.',
+                      const Text(
+                        'المنصة الشاملة لإدارة الكورسات والجامعات والطلاب بفعالية واحترافية عالية.',
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.8),
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white70,
                           height: 1.5,
                         ),
                       ),
@@ -218,22 +206,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ],
-                      ),
-
-                      const SizedBox(height: 16),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          onPressed: () {},
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            textStyle: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                            ),
-                          ),
-                          child: const Text('نسيت كلمة المرور؟'),
-                        ),
                       ),
 
                       const SizedBox(height: 32),

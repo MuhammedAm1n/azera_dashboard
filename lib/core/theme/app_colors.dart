@@ -2,24 +2,24 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // ── Brand ───────────────────────────────────────────────────
-  static const Color primary       = Color(0xFF6C63FF);   // Purple — premium
-  static const Color primaryDark   = Color(0xFF4F46E5);
-  static const Color primaryLight  = Color(0xFFEEEDFF);
+  static const Color primary       = Color(0xFF1A56DB);
+  static const Color primaryDark   = Color(0xFF1E3A8A);
+  static const Color primaryLight  = Color(0xFFEFF6FF);
 
   // ── Sidebar ──────────────────────────────────────────────────
-  static const Color sidebarBg     = Color(0xFF0F0E1A);   // Near-black
-  static const Color sidebarSurface = Color(0xFF1A1929);  // Card hover
-  static const Color sidebarBorder = Color(0xFF2A2840);
+  static const Color sidebarBg     = Color(0xFF0F172A);
+  static const Color sidebarSurface = Color(0xFF1E293B);
+  static const Color sidebarBorder = Color(0xFF334155);
 
   // ── Page ─────────────────────────────────────────────────────
-  static const Color background    = Color(0xFFF4F6FB);
-  static const Color surface       = Colors.white;
-  static const Color border        = Color(0xFFE8ECF4);
+  static const Color background    = Color(0xFFF8FAFC);
+  static const Color surface       = Color(0xFFFFFFFF);
+  static const Color border        = Color(0xFFE2E8F0);
 
   // ── Text ─────────────────────────────────────────────────────
-  static const Color textPrimary   = Color(0xFF12122A);
-  static const Color textSecondary = Color(0xFF8490A8);
-  static const Color textMuted     = Color(0xFFB5BFD0);
+  static const Color textPrimary   = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF64748B);
+  static const Color textMuted     = Color(0xFF94A3B8);
 
   // ── Accent palette ───────────────────────────────────────────
   static const Color statPurple    = Color(0xFF8B5CF6);
