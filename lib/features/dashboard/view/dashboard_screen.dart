@@ -17,7 +17,9 @@ class DashboardScreen extends StatelessWidget {
         // ── Stat cards ────────────────────────────────────────────
         LayoutBuilder(
           builder: (context, constraints) {
-            final count = constraints.maxWidth > 1100 ? 4 : (constraints.maxWidth > 700 ? 2 : 1);
+            final count = constraints.maxWidth > 1100
+                ? 4
+                : (constraints.maxWidth > 700 ? 2 : 1);
             return GridView.count(
               crossAxisCount: count,
               crossAxisSpacing: 20,
@@ -76,8 +78,6 @@ class DashboardScreen extends StatelessWidget {
             // Recent requests panel
             Expanded(flex: 3, child: _RecentRequestsPanel()),
             const SizedBox(width: 20),
-            // Quick actions panel
-            Expanded(flex: 2, child: _QuickActionsPanel()),
           ],
         ),
       ],
@@ -135,10 +135,18 @@ class _WelcomeBanner extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white54),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
                   ),
-                  child: const Text('مراجعة الطلبات', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'مراجعة الطلبات',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -146,7 +154,11 @@ class _WelcomeBanner extends StatelessWidget {
           const SizedBox(width: 24),
           Opacity(
             opacity: 0.15,
-            child: const Icon(Icons.school_rounded, size: 120, color: Colors.white),
+            child: const Icon(
+              Icons.school_rounded,
+              size: 120,
+              color: Colors.white,
+            ),
           ),
         ],
       ),
@@ -157,10 +169,30 @@ class _WelcomeBanner extends StatelessWidget {
 // ── Recent Requests Panel ──────────────────────────────────────────────────────
 class _RecentRequestsPanel extends StatelessWidget {
   final _requests = const [
-    {'name': 'محمد علي', 'course': 'الكيمياء العضوية المتقدمة', 'time': 'منذ 5 دقائق', 'status': 'pending'},
-    {'name': 'سارة أحمد', 'course': 'الفيزياء الكلاسيكية 101', 'time': 'منذ 20 دقيقة', 'status': 'pending'},
-    {'name': 'خالد إبراهيم', 'course': 'الكيمياء التحليلية', 'time': 'منذ ساعة', 'status': 'approved'},
-    {'name': 'نورة محمد', 'course': 'الكيمياء العضوية المتقدمة', 'time': 'منذ 3 ساعات', 'status': 'rejected'},
+    {
+      'name': 'محمد علي',
+      'course': 'الكيمياء العضوية المتقدمة',
+      'time': 'منذ 5 دقائق',
+      'status': 'pending',
+    },
+    {
+      'name': 'سارة أحمد',
+      'course': 'الفيزياء الكلاسيكية 101',
+      'time': 'منذ 20 دقيقة',
+      'status': 'pending',
+    },
+    {
+      'name': 'خالد إبراهيم',
+      'course': 'الكيمياء التحليلية',
+      'time': 'منذ ساعة',
+      'status': 'approved',
+    },
+    {
+      'name': 'نورة محمد',
+      'course': 'الكيمياء العضوية المتقدمة',
+      'time': 'منذ 3 ساعات',
+      'status': 'rejected',
+    },
   ];
 
   @override
@@ -181,11 +213,21 @@ class _RecentRequestsPanel extends StatelessWidget {
               children: [
                 const Text(
                   'أحدث طلبات الاشتراك',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 TextButton(
                   onPressed: () {},
-                  child: const Text('عرض الكل', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  child: const Text(
+                    'عرض الكل',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -208,9 +250,13 @@ class _RequestRow extends StatelessWidget {
     final statusColor = status == 'approved'
         ? AppColors.success
         : status == 'rejected'
-            ? AppColors.danger
-            : AppColors.warning;
-    final statusLabel = status == 'approved' ? 'مقبول' : status == 'rejected' ? 'مرفوض' : 'قيد الانتظار';
+        ? AppColors.danger
+        : AppColors.warning;
+    final statusLabel = status == 'approved'
+        ? 'مقبول'
+        : status == 'rejected'
+        ? 'مرفوض'
+        : 'قيد الانتظار';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -224,7 +270,10 @@ class _RequestRow extends StatelessWidget {
             backgroundColor: AppColors.primaryLight,
             child: Text(
               request['name']![0],
-              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -232,9 +281,24 @@ class _RequestRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(request['name']!, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textPrimary)),
+                Text(
+                  request['name']!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text(request['course']!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  request['course']!,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
@@ -243,50 +307,33 @@ class _RequestRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(statusLabel, style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.w700)),
+                child: Text(
+                  statusLabel,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(height: 4),
-              Text(request['time']!, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+              Text(
+                request['time']!,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 11,
+                ),
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Quick Actions Panel ────────────────────────────────────────────────────────
-class _QuickActionsPanel extends StatelessWidget {
-  final _actions = const [
-    _Action(icon: Icons.add_circle_outline, label: 'إضافة كورس جديد', color: AppColors.statBlue),
-    _Action(icon: Icons.account_balance_outlined, label: 'إضافة جامعة', color: AppColors.statPurple),
-    _Action(icon: Icons.quiz_outlined, label: 'إنشاء اختبار', color: AppColors.statTeal),
-    _Action(icon: Icons.bar_chart_rounded, label: 'تقرير الأداء', color: AppColors.statOrange),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'إجراءات سريعة',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
-          ),
-          const SizedBox(height: 16),
-          ..._actions.map((a) => _ActionTile(action: a)),
         ],
       ),
     );
@@ -316,8 +363,19 @@ class _ActionTile extends StatelessWidget {
           ),
           child: Icon(action.icon, color: action.color, size: 18),
         ),
-        title: Text(action.label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+        title: Text(
+          action.label,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 14,
+          color: AppColors.textSecondary,
+        ),
         onTap: () {},
       ),
     );

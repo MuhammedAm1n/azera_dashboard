@@ -17,19 +17,19 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
   final List<Map<String, dynamic>> _universities = [
     {
       'id': 'uni_1',
-      'name': 'جامعة بغداد',
+      'name': 'جامعة الملك سعود',
       'courseCount': 42,
       'logoUrl': 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400&q=80',
     },
     {
       'id': 'uni_2',
-      'name': 'الجامعة المستنصرية',
+      'name': 'جامعة الملك عبدالعزيز',
       'courseCount': 28,
       'logoUrl': 'https://images.unsplash.com/photo-1562774053-701939374585?w=400&q=80',
     },
     {
       'id': 'uni_3',
-      'name': 'جامعة التكنولوجيا',
+      'name': 'جامعة الملك فهد للبترول والمعادن',
       'courseCount': 15,
       'logoUrl': 'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=400&q=80',
     },

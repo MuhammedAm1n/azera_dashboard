@@ -13,37 +13,37 @@ class CoursesScreen extends StatefulWidget {
 
 class _CoursesScreenState extends State<CoursesScreen> {
   String _search = '';
-  
+
   final List<Map<String, dynamic>> _courses = [
     {
       'id': 'c1',
       'title': 'كورس الكيمياء العضوية - الجزء الأول',
-      'description': 'شرح شامل لمنهج الكيمياء العضوية للثانوية العامة',
-      'thumbnailUrl': 'https://images.unsplash.com/photo-1603126857599-f6e157826815?w=500&q=80',
+      'description': 'شرح شامل لمنهج الكيمياء العضوية',
+      'thumbnailUrl':
+          'https://images.unsplash.com/photo-1603126857599-f6e157826815?w=500&q=80',
       'universityId': 'uni_1',
-      'universityName': 'جامعة بغداد',
+      'universityName': 'جامعة الملك سعود',
       'category': 'كيمياء',
       'lessonCount': 12,
       'enrolledCount': 150,
-      'totalDuration': '10 ساعات',
       'isLocked': false,
       'hasAccess': false,
-      'price': '50,000 د.ع',
+      'price': '200 ر.س',
     },
     {
       'id': 'c2',
       'title': 'أساسيات الفيزياء الحديثة',
       'description': 'مقدمة في الفيزياء الحديثة وتطبيقاتها',
-      'thumbnailUrl': 'https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=500&q=80',
+      'thumbnailUrl':
+          'https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=500&q=80',
       'universityId': 'uni_2',
-      'universityName': 'الجامعة المستنصرية',
+      'universityName': 'جامعة الملك عبدالعزيز',
       'category': 'فيزياء',
       'lessonCount': 8,
       'enrolledCount': 85,
-      'totalDuration': '6 ساعات',
       'isLocked': true,
       'hasAccess': false,
-      'price': '35,000 د.ع',
+      'price': '150 ر.س',
     },
   ];
 
@@ -82,14 +82,24 @@ class _CoursesScreenState extends State<CoursesScreen> {
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
-                      prefixIcon: const Icon(Icons.account_balance_rounded, color: AppColors.textSecondary),
+                      prefixIcon: const Icon(
+                        Icons.account_balance_rounded,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                    value: selectedUniversity,
+                    initialValue: selectedUniversity,
                     items: const [
-                      DropdownMenuItem(value: 'uni_1', child: Text('جامعة بغداد')),
-                      DropdownMenuItem(value: 'uni_2', child: Text('الجامعة المستنصرية')),
+                      DropdownMenuItem(
+                        value: 'uni_1',
+                        child: Text('جامعة بغداد'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'uni_2',
+                        child: Text('الجامعة المستنصرية'),
+                      ),
                     ],
-                    onChanged: (v) => setDialogState(() => selectedUniversity = v!),
+                    onChanged: (v) =>
+                        setDialogState(() => selectedUniversity = v!),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -103,30 +113,21 @@ class _CoursesScreenState extends State<CoursesScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                const Expanded(
-                  child: CustomTextField(
-                    label: 'السعر',
-                    hint: 'مثال: 50,000',
-                    prefixIcon: Icons.attach_money_rounded,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: CustomTextField(
-                    label: 'المدة الإجمالية',
-                    hint: 'مثال: 10 ساعات',
-                    prefixIcon: Icons.timer_rounded,
-                  ),
-                ),
-              ],
+            const CustomTextField(
+              label: 'السعر',
+              hint: 'مثال: 50,000',
+              prefixIcon: Icons.attach_money_rounded,
             ),
             const SizedBox(height: 16),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('كورس مقفل', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: const Text('يجب على الطالب دفع الاشتراك للوصول للمحتوى'),
+              title: const Text(
+                'كورس مقفل',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text(
+                'يجب على الطالب دفع الاشتراك للوصول للمحتوى',
+              ),
               value: isLocked,
               onChanged: (v) => setDialogState(() => isLocked = v),
               activeThumbColor: AppColors.primary,
@@ -181,12 +182,20 @@ class _CoursesScreenState extends State<CoursesScreen> {
             ElevatedButton.icon(
               onPressed: () => _showCourseForm(),
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('إضافة كورس', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: const Text(
+                'إضافة كورس',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 elevation: 0,
               ),
             ),
@@ -217,7 +226,10 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   color: AppColors.primaryLight.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.search_rounded, color: AppColors.primary),
+                child: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -239,8 +251,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
               ),
               TextButton.icon(
                 onPressed: () {},
-                icon: const Icon(Icons.filter_list_rounded, color: AppColors.textSecondary),
-                label: const Text('تصفية', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                icon: const Icon(
+                  Icons.filter_list_rounded,
+                  color: AppColors.textSecondary,
+                ),
+                label: const Text(
+                  'تصفية',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -294,10 +315,21 @@ class _CoursesScreenState extends State<CoursesScreen> {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.border),
             ),
-            child: const Icon(Icons.play_lesson_rounded, size: 64, color: AppColors.textMuted),
+            child: const Icon(
+              Icons.play_lesson_rounded,
+              size: 64,
+              color: AppColors.textMuted,
+            ),
           ),
           const SizedBox(height: 24),
-          const Text('لا توجد كورسات مطابقة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+          const Text(
+            'لا توجد كورسات مطابقة',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );
@@ -325,7 +357,7 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
   @override
   Widget build(BuildContext context) {
     final c = widget.course;
-    
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -337,7 +369,9 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: _hovered ? AppColors.primary.withValues(alpha: 0.3) : AppColors.border,
+            color: _hovered
+                ? AppColors.primary.withValues(alpha: 0.3)
+                : AppColors.border,
             width: _hovered ? 2 : 1,
           ),
           boxShadow: [
@@ -363,9 +397,13 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                   Image.network(
                     c['thumbnailUrl'],
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: AppColors.primaryLight.withValues(alpha: 0.5),
-                      child: const Icon(Icons.image_rounded, size: 48, color: AppColors.primary),
+                      child: const Icon(
+                        Icons.image_rounded,
+                        size: 48,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                   Container(
@@ -385,14 +423,21 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                     top: 12,
                     right: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         c['category'],
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.primaryDark),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                          color: AppColors.primaryDark,
+                        ),
                       ),
                     ),
                   ),
@@ -400,19 +445,34 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                     top: 12,
                     left: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: c['isLocked'] ? AppColors.danger : AppColors.statGreen,
+                        color: c['isLocked']
+                            ? AppColors.danger
+                            : AppColors.statGreen,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(c['isLocked'] ? Icons.lock_rounded : Icons.lock_open_rounded, size: 14, color: Colors.white),
+                          Icon(
+                            c['isLocked']
+                                ? Icons.lock_rounded
+                                : Icons.lock_open_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             c['isLocked'] ? 'مقفل' : 'مفتوح',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -423,11 +483,19 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                     right: 12,
                     child: Row(
                       children: [
-                        const Icon(Icons.account_balance_rounded, size: 14, color: Colors.white70),
+                        const Icon(
+                          Icons.account_balance_rounded,
+                          size: 14,
+                          color: Colors.white70,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           c['universityName'],
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -445,7 +513,12 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                   children: [
                     Text(
                       c['title'],
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.textPrimary, height: 1.3),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
+                        color: AppColors.textPrimary,
+                        height: 1.3,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -453,13 +526,19 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildStat(Icons.people_alt_rounded, '${c['enrolledCount']} طالب', AppColors.statBlue),
-                        _buildStat(Icons.timer_rounded, c['totalDuration'], AppColors.statOrange),
+                        _buildStat(
+                          Icons.people_alt_rounded,
+                          '${c['enrolledCount']} طالب',
+                          AppColors.statBlue,
+                        ),
                       ],
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.background,
                         borderRadius: BorderRadius.circular(10),
@@ -467,10 +546,21 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('السعر:', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600, fontSize: 13)),
+                          const Text(
+                            'السعر:',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
                           Text(
                             c['price'],
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 15),
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                            ),
                             textDirection: TextDirection.ltr,
                           ),
                         ],
@@ -497,7 +587,11 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                         onTap: widget.onEdit,
                         child: const Padding(
                           padding: EdgeInsets.symmetric(vertical: 14),
-                          child: Icon(Icons.settings_rounded, color: AppColors.textSecondary, size: 20),
+                          child: Icon(
+                            Icons.settings_rounded,
+                            color: AppColors.textSecondary,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
@@ -512,13 +606,19 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.edit_document, size: 18, color: AppColors.primary),
+                            const Icon(
+                              Icons.edit_document,
+                              size: 18,
+                              color: AppColors.primary,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'إدارة المحتوى',
                               style: TextStyle(
                                 color: AppColors.primary,
-                                fontWeight: _hovered ? FontWeight.w900 : FontWeight.w700,
+                                fontWeight: _hovered
+                                    ? FontWeight.w900
+                                    : FontWeight.w700,
                                 fontSize: 14,
                               ),
                             ),
@@ -549,7 +649,14 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
           child: Icon(icon, size: 14, color: color),
         ),
         const SizedBox(width: 8),
-        Text(text, style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700, fontSize: 13)),
+        Text(
+          text,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
       ],
     );
   }

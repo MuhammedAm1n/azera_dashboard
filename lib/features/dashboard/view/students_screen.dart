@@ -28,7 +28,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
       'email': 'sara.khalid@test.com',
       'avatarUrl': 'https://i.pravatar.cc/150?u=2',
       'universityId': 'uni_2',
-      'universityName': 'جامعة القاهرة',
+      'universityName': 'جامعة الملك عبدالعزيز',
     },
     {
       'id': 'u3',
@@ -41,12 +41,12 @@ class _StudentsScreenState extends State<StudentsScreen> {
     },
     {
       'id': 'u4',
-      'name': 'فاطمة علي',
+      'name': 'نورة علي',
       'phone': '+966 56 444 5566',
-      'email': 'fatima.ali@mail.com',
+      'email': 'noura.ali@mail.com',
       'avatarUrl': 'https://i.pravatar.cc/150?u=4',
       'universityId': 'uni_3',
-      'universityName': 'جامعة عين شمس',
+      'universityName': 'جامعة الملك فهد للبترول والمعادن',
     },
   ];
 
