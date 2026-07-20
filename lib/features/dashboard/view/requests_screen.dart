@@ -15,6 +15,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
 
   final List<Map<String, dynamic>> _requests = [
     {
+      'id': 'REQ-10023',
       'name': 'أحمد محمد علي',
       'avatar': 'https://i.pravatar.cc/150?img=3',
       'course': 'الفيزياء الكلاسيكية 101',
@@ -24,6 +25,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       'status': _RequestStatus.pending,
     },
     {
+      'id': 'REQ-10024',
       'name': 'عبدالله إبراهيم',
       'avatar': 'https://i.pravatar.cc/150?img=7',
       'course': 'الكيمياء التحليلية',
@@ -33,6 +35,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       'status': _RequestStatus.pending,
     },
     {
+      'id': 'REQ-10025',
       'name': 'سارة خالد عمر',
       'avatar': 'https://i.pravatar.cc/150?img=5',
       'course': 'الكيمياء العضوية المتقدمة',
@@ -42,6 +45,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       'status': _RequestStatus.approved,
     },
     {
+      'id': 'REQ-10026',
       'name': 'نورة فيصل',
       'avatar': 'https://i.pravatar.cc/150?img=9',
       'course': 'الفيزياء الكلاسيكية 101',
@@ -55,7 +59,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
   List<Map<String, dynamic>> get _filtered =>
       _requests.where((r) => r['status'] == _filter).toList();
 
-  int _countOf(_RequestStatus s) => _requests.where((r) => r['status'] == s).length;
+  int _countOf(_RequestStatus s) =>
+      _requests.where((r) => r['status'] == s).length;
 
   @override
   Widget build(BuildContext context) {
@@ -66,9 +71,19 @@ class _RequestsScreenState extends State<RequestsScreen> {
         const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('طلبات الاشتراك', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            Text(
+              'طلبات الاشتراك',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
             SizedBox(height: 6),
-            Text('مراجعة وإدارة طلبات وصول الطلاب إلى الكورسات', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+            Text(
+              'مراجعة وإدارة طلبات وصول الطلاب إلى الكورسات',
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            ),
           ],
         ),
         const SizedBox(height: 24),
@@ -107,11 +122,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
         if (_filtered.isEmpty)
           _emptyState()
         else
-          ..._filtered.map((r) => _RequestCard(
-                request: r,
-                onApprove: () => setState(() => r['status'] = _RequestStatus.approved),
-                onReject: () => setState(() => r['status'] = _RequestStatus.rejected),
-              )),
+          ..._filtered.map(
+            (r) => _RequestCard(
+              request: r,
+              onApprove: () =>
+                  setState(() => r['status'] = _RequestStatus.approved),
+              onReject: () =>
+                  setState(() => r['status'] = _RequestStatus.rejected),
+            ),
+          ),
       ],
     );
   }
@@ -129,7 +148,10 @@ class _RequestsScreenState extends State<RequestsScreen> {
         children: [
           Icon(Icons.inbox_rounded, size: 56, color: AppColors.textMuted),
           const SizedBox(height: 16),
-          const Text('لا توجد طلبات في هذا القسم', style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
+          const Text(
+            'لا توجد طلبات في هذا القسم',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
+          ),
         ],
       ),
     );
@@ -208,7 +230,11 @@ class _RequestCard extends StatelessWidget {
   final VoidCallback onApprove;
   final VoidCallback onReject;
 
-  const _RequestCard({required this.request, required this.onApprove, required this.onReject});
+  const _RequestCard({
+    required this.request,
+    required this.onApprove,
+    required this.onReject,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -250,24 +276,67 @@ class _RequestCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        request['name'],
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textPrimary),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                request['name'],
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                  color: AppColors.textPrimary,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            _statusBadge(status),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 10),
-                      _statusBadge(status),
+                      if (request['id'] != null)
+                        Text(
+                          '#${request['id']}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.menu_book_rounded, size: 14, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.menu_book_rounded,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 6),
-                      Text(request['course'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      Text(
+                        request['course'],
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.account_balance, size: 14, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.account_balance,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 6),
-                      Text(request['university'], style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                      Text(
+                        request['university'],
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                   if (notes != null) ...[
@@ -281,17 +350,34 @@ class _RequestCard extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.format_quote_rounded, size: 16, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.format_quote_rounded,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(notes, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+                            child: Text(
+                              notes,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ],
                   const SizedBox(height: 8),
-                  Text(request['time'], style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  Text(
+                    request['time'],
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -310,9 +396,14 @@ class _RequestCard extends StatelessWidget {
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                      child: const Text('قبول', style: TextStyle(fontWeight: FontWeight.w700)),
+                      child: const Text(
+                        'قبول',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -324,9 +415,14 @@ class _RequestCard extends StatelessWidget {
                         foregroundColor: AppColors.danger,
                         side: const BorderSide(color: AppColors.danger),
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                      child: const Text('رفض', style: TextStyle(fontWeight: FontWeight.w700)),
+                      child: const Text(
+                        'رفض',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ],
@@ -340,7 +436,7 @@ class _RequestCard extends StatelessWidget {
 
   Widget _statusBadge(_RequestStatus status) {
     final (label, color) = switch (status) {
-      _RequestStatus.pending  => ('قيد الانتظار', AppColors.warning),
+      _RequestStatus.pending => ('قيد الانتظار', AppColors.warning),
       _RequestStatus.approved => ('مقبول', AppColors.statGreen),
       _RequestStatus.rejected => ('مرفوض', AppColors.danger),
     };
@@ -350,7 +446,14 @@ class _RequestCard extends StatelessWidget {
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
     );
   }
 }

@@ -74,16 +74,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           height: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'المنصة الشاملة لإدارة الكورسات والجامعات والطلاب بفعالية واحترافية عالية.',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white70,
-                          height: 1.5,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -123,15 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'يرجى إدخال بيانات الاعتماد للوصول إلى لوحة التحكم',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
+
                       const SizedBox(height: 48),
 
                       // Email Field
@@ -244,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const SizedBox(height: 32),
                       const Text(
-                        'هذا النظام مخصص فقط للمشرفين المصرح لهم.',
+                        'Powered by Annotex',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.textMuted,
