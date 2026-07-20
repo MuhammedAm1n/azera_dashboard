@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
+import '../../../core/widgets/file_upload_widget.dart';
 import 'course_content_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
@@ -50,9 +51,15 @@ class _CoursesScreenState extends State<CoursesScreen> {
   void _showCourseForm({Map<String, dynamic>? course}) {
     bool isLocked = course?['isLocked'] ?? false;
     String selectedUniversity = course?['universityId'] ?? 'uni_1';
-    final TextEditingController nameController = TextEditingController(text: course?['title'] ?? '');
-    final TextEditingController categoryController = TextEditingController(text: course?['category'] ?? '');
-    final TextEditingController priceController = TextEditingController(text: course?['price']?.replaceAll(' ر.س', '') ?? '');
+    final TextEditingController nameController = TextEditingController(
+      text: course?['title'] ?? '',
+    );
+    final TextEditingController categoryController = TextEditingController(
+      text: course?['category'] ?? '',
+    );
+    final TextEditingController priceController = TextEditingController(
+      text: course?['price']?.replaceAll(' ر.س', '') ?? '',
+    );
 
     String getUniversityName(String id) {
       if (id == 'uni_1') return 'جامعة الملك سعود';
@@ -70,24 +77,37 @@ class _CoursesScreenState extends State<CoursesScreen> {
               setState(() {
                 _courses.insert(0, {
                   'id': 'c_${DateTime.now().millisecondsSinceEpoch}',
-                  'title': nameController.text.isNotEmpty ? nameController.text : 'كورس جديد',
+                  'title': nameController.text.isNotEmpty
+                      ? nameController.text
+                      : 'كورس جديد',
                   'universityId': selectedUniversity,
                   'universityName': getUniversityName(selectedUniversity),
-                  'category': categoryController.text.isNotEmpty ? categoryController.text : 'عام',
-                  'price': '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س',
+                  'category': categoryController.text.isNotEmpty
+                      ? categoryController.text
+                      : 'عام',
+                  'price':
+                      '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س',
                   'enrolledCount': 0,
-                  'thumbnailUrl': 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                  'thumbnailUrl':
+                      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                   'isLocked': isLocked,
                 });
               });
             } else {
               setState(() {
-                course['title'] = nameController.text.isNotEmpty ? nameController.text : course['title'];
-                course['category'] = categoryController.text.isNotEmpty ? categoryController.text : course['category'];
-                course['price'] = '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س';
+                course['title'] = nameController.text.isNotEmpty
+                    ? nameController.text
+                    : course['title'];
+                course['category'] = categoryController.text.isNotEmpty
+                    ? categoryController.text
+                    : course['category'];
+                course['price'] =
+                    '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س';
                 course['isLocked'] = isLocked;
                 course['universityId'] = selectedUniversity;
-                course['universityName'] = getUniversityName(selectedUniversity);
+                course['universityName'] = getUniversityName(
+                  selectedUniversity,
+                );
               });
             }
             Navigator.pop(context);
@@ -128,11 +148,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
                     items: const [
                       DropdownMenuItem(
                         value: 'uni_1',
-                        child: Text('جامعة الملك سعود', overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          'جامعة الملك سعود',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'uni_2',
-                        child: Text('جامعة الملك عبدالعزيز', overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          'جامعة الملك عبدالعزيز',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                     onChanged: (v) =>
@@ -156,6 +182,12 @@ class _CoursesScreenState extends State<CoursesScreen> {
               label: 'السعر',
               hint: 'مثال: 50',
               prefixIcon: Icons.attach_money_rounded,
+            ),
+            const SizedBox(height: 16),
+            const FileUploadWidget(
+              label: 'صورة مصغرة للكورس (Thumbnail)',
+              hint: 'قم برفع صورة تعبر عن الكورس',
+              icon: Icons.image_outlined,
             ),
             const SizedBox(height: 16),
             SwitchListTile(
@@ -251,7 +283,10 @@ class _CoursesScreenState extends State<CoursesScreen> {
               scrollDirection: Axis.horizontal,
               child: Container(
                 width: constraints.maxWidth < 500 ? 500 : constraints.maxWidth,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),

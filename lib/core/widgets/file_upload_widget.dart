@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import '../theme/app_colors.dart';
 
-class FileUploadWidget extends StatelessWidget {
+class FileUploadWidget extends StatefulWidget {
   final String label;
   final String hint;
   final IconData icon;
   final bool allowMultiple;
   final bool isRequired;
-  final VoidCallback? onPick;
+  final FileType type;
+  final List<String>? allowedExtensions;
+  final Function(List<PlatformFile>)? onFilesPicked;
 
   const FileUploadWidget({
     super.key,
@@ -16,8 +19,41 @@ class FileUploadWidget extends StatelessWidget {
     this.icon = Icons.cloud_upload_outlined,
     this.allowMultiple = false,
     this.isRequired = false,
-    this.onPick,
+    this.type = FileType.any,
+    this.allowedExtensions,
+    this.onFilesPicked,
   });
+
+  @override
+  State<FileUploadWidget> createState() => _FileUploadWidgetState();
+}
+
+class _FileUploadWidgetState extends State<FileUploadWidget> {
+  List<PlatformFile> _selectedFiles = [];
+  bool _isHovering = false;
+
+  Future<void> _pickFiles() async {
+    try {
+      FilePickerResult? result = await FilePicker.pickFiles(
+        allowMultiple: widget.allowMultiple,
+        type: widget.type,
+        allowedExtensions: widget.allowedExtensions,
+        withData: true, // Needed for web/Firebase upload
+      );
+
+      if (result != null) {
+        setState(() {
+          _selectedFiles = result.files;
+        });
+        if (widget.onFilesPicked != null) {
+          widget.onFilesPicked!(_selectedFiles);
+        }
+      }
+    } catch (e) {
+      // Handle error gracefully
+      debugPrint('Error picking file: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,89 +63,162 @@ class FileUploadWidget extends StatelessWidget {
         Row(
           children: [
             Text(
-              label,
+              widget.label,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
                 color: AppColors.textPrimary,
               ),
             ),
-            if (isRequired) ...[
+            if (widget.isRequired) ...[
               const SizedBox(width: 4),
               const Text('*', style: TextStyle(color: AppColors.danger, fontSize: 13, fontWeight: FontWeight.bold)),
             ],
           ],
         ),
         const SizedBox(height: 8),
-        GestureDetector(
-          onTap: onPick ?? () {},
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: AppColors.border,
-                style: BorderStyle.solid,
-                width: 1.5,
+        MouseRegion(
+          onEnter: (_) => setState(() => _isHovering = true),
+          onExit: (_) => setState(() => _isHovering = false),
+          child: GestureDetector(
+            onTap: _pickFiles,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+              decoration: BoxDecoration(
+                color: _isHovering ? AppColors.primary.withValues(alpha: 0.02) : AppColors.background,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: _isHovering ? AppColors.primary : AppColors.border,
+                  style: BorderStyle.solid,
+                  width: _isHovering ? 2.0 : 1.5,
+                ),
               ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 24, color: AppColors.primary),
-                ),
-                const SizedBox(height: 10),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                    children: [
-                      const TextSpan(text: 'اسحب وأفلت أو '),
-                      TextSpan(
-                        text: 'اضغط للاختيار',
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  hint,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                  textAlign: TextAlign.center,
-                ),
-                if (allowMultiple) ...[
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.statBlue.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text(
-                      'يمكن اختيار أكثر من ملف',
-                      style: TextStyle(fontSize: 10, color: AppColors.statBlue, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ],
+              child: _selectedFiles.isEmpty
+                  ? _buildEmptyState()
+                  : _buildSelectedFilesState(),
             ),
           ),
         ),
       ],
     );
+  }
+
+  Widget _buildEmptyState() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(widget.icon, size: 24, color: AppColors.primary),
+        ),
+        const SizedBox(height: 10),
+        RichText(
+          textAlign: TextAlign.center,
+          text: const TextSpan(
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontFamily: 'Cairo'),
+            children: [
+              TextSpan(text: 'اسحب وأفلت أو '),
+              TextSpan(
+                text: 'اضغط للاختيار',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          widget.hint,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+          textAlign: TextAlign.center,
+        ),
+        if (widget.allowMultiple) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.statBlue.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: const Text(
+              'يمكن اختيار أكثر من ملف',
+              style: TextStyle(fontSize: 10, color: AppColors.statBlue, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSelectedFilesState() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              widget.allowMultiple ? 'الملفات المحددة:' : 'الملف المحدد:',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
+            ),
+            TextButton.icon(
+              onPressed: () {
+                setState(() => _selectedFiles.clear());
+                if (widget.onFilesPicked != null) {
+                  widget.onFilesPicked!([]);
+                }
+              },
+              icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.danger),
+              label: const Text('إزالة', style: TextStyle(color: AppColors.danger, fontSize: 12)),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            )
+          ],
+        ),
+        const SizedBox(height: 12),
+        ..._selectedFiles.map((file) => Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(
+                children: [
+                  const Icon(Icons.insert_drive_file_rounded, size: 18, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      file.name,
+                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _formatBytes(file.size, 2),
+                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            )),
+      ],
+    );
+  }
+
+  String _formatBytes(int bytes, int decimals) {
+    if (bytes <= 0) return "0 B";
+    const suffixes = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+    var i = (bytes > 0) ? (bytes.toString().length - 1) ~/ 3 : 0;
+    double size = bytes / (1024 * i == 0 ? 1 : 1024 * i);
+    return '${size.toStringAsFixed(decimals)} ${suffixes[i]}';
   }
 }

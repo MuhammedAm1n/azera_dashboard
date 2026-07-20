@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
+import '../../../core/widgets/file_upload_widget.dart';
 
 class UniversitiesScreen extends StatefulWidget {
   const UniversitiesScreen({super.key});
@@ -78,10 +79,10 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
             prefixIcon: Icons.account_balance_rounded,
           ),
           const SizedBox(height: 16),
-          const CustomTextField(
-            label: 'رابط الشعار (logoUrl)',
-            hint: 'أدخل رابط صورة الشعار',
-            prefixIcon: Icons.image_rounded,
+          const FileUploadWidget(
+            label: 'شعار الجامعة (Logo)',
+            hint: 'قم برفع صورة الشعار',
+            icon: Icons.image_rounded,
           ),
         ],
       ),
