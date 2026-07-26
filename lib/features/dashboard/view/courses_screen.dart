@@ -31,6 +31,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
       'isLocked': false,
       'hasAccess': false,
       'price': '200 ر.س',
+      'salePrice': '150 ر.س',
     },
     {
       'id': 'c2',
@@ -61,6 +62,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
     final TextEditingController priceController = TextEditingController(
       text: course?['price']?.replaceAll(' ر.س', '') ?? '',
     );
+    final TextEditingController salePriceController = TextEditingController(
+      text: course?['salePrice']?.replaceAll(' ر.س', '') ?? '',
+    );
 
     String getUniversityName(String id) {
       if (id == 'uni_1') return 'جامعة الملك سعود';
@@ -88,6 +92,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
                       : 'عام',
                   'price':
                       '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س',
+                  'salePrice': salePriceController.text.isNotEmpty
+                      ? '${salePriceController.text} ر.س'
+                      : null,
                   'enrolledCount': 0,
                   'thumbnailUrl':
                       'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
@@ -104,6 +111,9 @@ class _CoursesScreenState extends State<CoursesScreen> {
                     : course['category'];
                 course['price'] =
                     '${priceController.text.isNotEmpty ? priceController.text : "0"} ر.س';
+                course['salePrice'] = salePriceController.text.isNotEmpty
+                    ? '${salePriceController.text} ر.س'
+                    : null;
                 course['isLocked'] = isLocked;
                 course['universityId'] = selectedUniversity;
                 course['universityName'] = getUniversityName(
@@ -178,11 +188,26 @@ class _CoursesScreenState extends State<CoursesScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            CustomTextField(
-              controller: priceController,
-              label: 'السعر',
-              hint: 'مثال: 50',
-              prefixIcon: Icons.attach_money_rounded,
+            Row(
+              children: [
+                Expanded(
+                  child: CustomTextField(
+                    controller: priceController,
+                    label: 'السعر الأساسي',
+                    hint: 'مثال: 200',
+                    prefixIcon: Icons.attach_money_rounded,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: CustomTextField(
+                    controller: salePriceController,
+                    label: 'السعر بعد الخصم',
+                    hint: 'مثال: 150',
+                    prefixIcon: Icons.local_offer_rounded,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             const FileUploadWidget(
@@ -685,7 +710,9 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                       onTap: widget.onEdit,
                       child: const Padding(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 14),
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
                         child: Icon(
                           Icons.settings_rounded,
                           color: AppColors.textSecondary,
