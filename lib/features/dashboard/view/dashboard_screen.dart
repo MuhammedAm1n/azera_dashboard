@@ -2,8 +2,17 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../widgets/stat_card.dart';
 
+// Navigation index constants — must match MainLayout._screens order
+const int _idxUniversities = 1;
+const int _idxCourses      = 2;
+const int _idxStudents     = 3;
+const int _idxRequests     = 4;
+
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  /// Called when a dashboard element wants to switch the sidebar page.
+  final void Function(int index) onNavigate;
+
+  const DashboardScreen({super.key, required this.onNavigate});
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +21,7 @@ class DashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Welcome banner ────────────────────────────────────────
-          _WelcomeBanner(),
+          _WelcomeBanner(onViewRequests: () => onNavigate(_idxRequests)),
           const SizedBox(height: 28),
 
           // ── Stat cards ────────────────────────────────────────────
@@ -28,30 +37,34 @@ class DashboardScreen extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 childAspectRatio: 2.0,
-                children: const [
+                children: [
                   StatCard(
                     title: 'الجامعات',
                     value: '4',
                     icon: Icons.account_balance_rounded,
                     iconColor: AppColors.statPurple,
+                    onTap: () => onNavigate(_idxUniversities),
                   ),
                   StatCard(
                     title: 'الكورسات',
                     value: '12',
                     icon: Icons.menu_book_rounded,
                     iconColor: AppColors.statBlue,
+                    onTap: () => onNavigate(_idxCourses),
                   ),
                   StatCard(
                     title: 'الطلاب',
                     value: '1,290',
                     icon: Icons.people_alt_rounded,
                     iconColor: AppColors.statGreen,
+                    onTap: () => onNavigate(_idxStudents),
                   ),
                   StatCard(
                     title: 'طلبات الانضمام',
                     value: '27',
                     icon: Icons.inbox_rounded,
                     iconColor: AppColors.statOrange,
+                    onTap: () => onNavigate(_idxRequests),
                   ),
                 ],
               );
@@ -60,14 +73,9 @@ class DashboardScreen extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          // ── Bottom row ────────────────────────────────────────────
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Recent requests panel
-              Expanded(flex: 3, child: _RecentRequestsPanel()),
-              const SizedBox(width: 20),
-            ],
+          // ── Recent requests panel ─────────────────────────────────
+          _RecentRequestsPanel(
+            onViewAll: () => onNavigate(_idxRequests),
           ),
         ],
       ),
@@ -77,6 +85,9 @@ class DashboardScreen extends StatelessWidget {
 
 // ── Welcome Banner ─────────────────────────────────────────────────────────────
 class _WelcomeBanner extends StatelessWidget {
+  final VoidCallback onViewRequests;
+  const _WelcomeBanner({required this.onViewRequests});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -121,7 +132,7 @@ class _WelcomeBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 OutlinedButton(
-                  onPressed: () {},
+                  onPressed: onViewRequests,   // ← navigates to Requests screen
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white54),
@@ -158,7 +169,12 @@ class _WelcomeBanner extends StatelessWidget {
 
 // ── Recent Requests Panel ──────────────────────────────────────────────────────
 class _RecentRequestsPanel extends StatelessWidget {
-  final _requests = const [
+  final VoidCallback onViewAll;
+
+  // ignore: prefer_const_constructors_in_immutables
+  _RecentRequestsPanel({required this.onViewAll});
+
+  static const _requests = [
     {
       'name': 'أحمد محمد علي',
       'course': 'الفيزياء الكلاسيكية 101',
@@ -210,7 +226,7 @@ class _RecentRequestsPanel extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: onViewAll,       // ← navigates to Requests screen
                   child: const Text(
                     'عرض الكل',
                     style: TextStyle(
@@ -223,108 +239,134 @@ class _RecentRequestsPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ..._requests.map((r) => _RequestRow(request: r)),
+          ..._requests.map(
+            (r) => _RequestRow(
+              request: r,
+              onTap: onViewAll,              // ← row tap also navigates
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _RequestRow extends StatelessWidget {
+// ── Request Row ────────────────────────────────────────────────────────────────
+class _RequestRow extends StatefulWidget {
   final Map<String, String> request;
-  const _RequestRow({required this.request});
+  final VoidCallback onTap;
+  const _RequestRow({required this.request, required this.onTap});
+
+  @override
+  State<_RequestRow> createState() => _RequestRowState();
+}
+
+class _RequestRowState extends State<_RequestRow> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final status = request['status']!;
+    final status = widget.request['status']!;
     final statusColor = status == 'approved'
         ? AppColors.success
         : status == 'rejected'
-        ? AppColors.danger
-        : AppColors.warning;
+            ? AppColors.danger
+            : AppColors.warning;
     final statusLabel = status == 'approved'
         ? 'مقبول'
         : status == 'rejected'
-        ? 'مرفوض'
-        : 'قيد الانتظار';
+            ? 'مرفوض'
+            : 'قيد الانتظار';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: AppColors.primaryLight,
-            child: Text(
-              request['name']![0],
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          decoration: BoxDecoration(
+            color: _hovered
+                ? AppColors.primaryLight.withValues(alpha: 0.2)
+                : Colors.transparent,
+            border: const Border(top: BorderSide(color: AppColors.border)),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  request['name']!,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  request['course']!,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.primaryLight,
                 child: Text(
-                  statusLabel,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  widget.request['name']![0],
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                request['time']!,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 11,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.request['name']!,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      widget.request['course']!,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    widget.request['time']!,
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

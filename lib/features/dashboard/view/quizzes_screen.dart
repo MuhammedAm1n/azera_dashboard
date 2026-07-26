@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/data/mock_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
@@ -12,89 +13,124 @@ class QuizzesScreen extends StatefulWidget {
 }
 
 class _QuizzesScreenState extends State<QuizzesScreen> {
-  final List<Map<String, dynamic>> _quizzes = [
-    {
-      'id': 'q1',
-      'title': 'اختبار: الهيدروكربونات',
-      'duration': 15,
-      'questionsCount': 5,
-      'lesson': 'الألكانات والألكينات',
-      'course': 'الكيمياء العضوية',
-      'color': AppColors.statPurple,
-    },
-    {
-      'id': 'q2',
-      'title': 'اختبار: مراجعة الفصل الأول',
-      'duration': 20,
-      'questionsCount': 10,
-      'lesson': 'ملخص الفصل الأول',
-      'course': 'الكيمياء العضوية',
-      'color': AppColors.statBlue,
-    },
-    {
-      'id': 'q3',
-      'title': 'اختبار: الكحولات والأيثيرات',
-      'duration': 10,
-      'questionsCount': 4,
-      'lesson': 'مقدمة في الكحولات',
-      'course': 'الكيمياء العضوية',
-      'color': AppColors.statTeal,
-    },
-  ];
+  // Delegate to MockStore so CourseContentScreen always sees the latest list.
+  List<Map<String, dynamic>> get _quizzes => MockStore.quizzes;
+  List<Map<String, String>> get _availableLessons => MockStore.lessons;
 
   void _showQuizForm({bool isEdit = false, Map<String, dynamic>? quiz}) {
-    final TextEditingController titleController = TextEditingController(
+    final titleController = TextEditingController(
       text: isEdit && quiz != null ? quiz['title'] : '',
     );
+    final durationController = TextEditingController(
+      text: isEdit && quiz != null ? '${quiz['duration']}' : '',
+    );
+
+    // Lesson selector state — pre-fill when editing
+    String? selectedLessonId = isEdit && quiz != null
+        ? quiz['lessonId'] as String?
+        : null;
+
     showDialog(
       context: context,
-      builder: (context) => ModernDialog(
-        title: isEdit ? 'تعديل الاختبار' : 'إضافة اختبار جديد',
-        onSave: () {
-          if (!isEdit) {
-            setState(() {
-              _quizzes.insert(0, {
-                'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                'title': titleController.text.isNotEmpty
-                    ? titleController.text
-                    : 'اختبار جديد',
-                'duration': 15,
-                'questionsCount': 0,
-                'lesson': 'درس تجريبي',
-                'course': 'كورس تجريبي',
-                'color': AppColors.statTeal,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => ModernDialog(
+          title: isEdit ? 'تعديل الاختبار' : 'إضافة اختبار جديد',
+          onSave: () {
+            final lesson = _availableLessons.firstWhere(
+              (l) => l['id'] == selectedLessonId,
+              orElse: () => const {'id': '', 'title': '', 'course': ''},
+            );
+
+            if (!isEdit) {
+              setState(() {
+                MockStore.quizzes.insert(0, {
+                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                  'title': titleController.text.trim().isEmpty
+                      ? 'اختبار جديد'
+                      : titleController.text.trim(),
+                  'duration':
+                      int.tryParse(durationController.text.trim()) ?? 15,
+                  'questionsCount': 0,
+                  'lessonId': selectedLessonId ?? '',
+                  'lesson': lesson['title'] ?? '',
+                  'course': lesson['course'] ?? '',
+                  'color': AppColors.statTeal,
+                });
               });
-            });
-          } else if (quiz != null) {
-            setState(() {
-              quiz['title'] = titleController.text.isNotEmpty
-                  ? titleController.text
-                  : quiz['title'];
-            });
-          }
-          Navigator.pop(context);
-        },
-        children: [
-          CustomTextField(
-            controller: titleController,
-            label: 'عنوان الاختبار',
-            hint: 'مثال: اختبار الهيدروكربونات',
-            prefixIcon: Icons.quiz_outlined,
-            isRequired: true,
-          ),
-          const SizedBox(height: 16),
-          const CustomTextField(
-            label: 'مدة الاختبار (بالدقائق)',
-            hint: '15',
-            prefixIcon: Icons.timer_outlined,
-            keyboardType: TextInputType.number,
-          ),
-        ],
+            } else if (quiz != null) {
+              setState(() {
+                quiz['title'] = titleController.text.trim().isEmpty
+                    ? quiz['title']
+                    : titleController.text.trim();
+                quiz['duration'] =
+                    int.tryParse(durationController.text.trim()) ??
+                    quiz['duration'];
+                quiz['lessonId'] = selectedLessonId ?? quiz['lessonId'];
+                quiz['lesson'] = lesson['title'] ?? quiz['lesson'];
+                quiz['course'] = lesson['course'] ?? quiz['course'];
+              });
+            }
+            Navigator.pop(context);
+          },
+          children: [
+            // Quiz title
+            CustomTextField(
+              controller: titleController,
+              label: 'عنوان الاختبار',
+              hint: 'مثال: اختبار الهيدروكربونات',
+              prefixIcon: Icons.quiz_outlined,
+              isRequired: true,
+            ),
+            const SizedBox(height: 16),
+
+            // Duration
+            CustomTextField(
+              controller: durationController,
+              label: 'مدة الاختبار (بالدقائق)',
+              hint: '15',
+              prefixIcon: Icons.timer_outlined,
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 16),
+
+            // Lesson selector — sets lessonId properly so QuizModel.lessonId is valid
+            DropdownButtonFormField<String>(
+              decoration: InputDecoration(
+                labelText: 'الدرس المرتبط',
+                hintText: 'اختر الدرس الذي ينتمي إليه الاختبار',
+                filled: true,
+                fillColor: AppColors.background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                prefixIcon: const Icon(
+                  Icons.play_lesson_outlined,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
+              ),
+              initialValue: selectedLessonId,
+              items: _availableLessons
+                  .map(
+                    (l) => DropdownMenuItem(
+                      value: l['id'],
+                      child: Text('${l['title']} — ${l['course']}'),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) => setDialogState(() => selectedLessonId = v),
+            ),
+          ],
+        ),
       ),
-    );
+    ).then((_) {
+      titleController.dispose();
+      durationController.dispose();
+    });
   }
 
-  void _confirmDelete(String title) {
+  void _confirmDelete(String id, String title) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -110,7 +146,10 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             child: const Text('إلغاء'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => MockStore.quizzes.removeWhere((q) => q['id'] == id));
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
@@ -127,7 +166,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Header ─────────────────────────────────────────────────────────────
+        // ── Header ───────────────────────────────────────────────────────────
         Wrap(
           spacing: 16,
           runSpacing: 16,
@@ -179,7 +218,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         ),
         const SizedBox(height: 28),
 
-        // ── Quiz grid ─────────────────────────────────────────────────────────
+        // ── Quiz Grid ────────────────────────────────────────────────────────
         GridView.builder(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 360,
@@ -195,12 +234,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             return _QuizCard(
               quiz: q,
               onEdit: () => _showQuizForm(isEdit: true, quiz: q),
-              onDelete: () => _confirmDelete(q['title']),
+              onDelete: () => _confirmDelete(q['id'], q['title']),
               onManageQuestions: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      QuizQuestionsScreen(quizTitle: q['title']),
+                  builder: (_) => QuizQuestionsScreen(quizTitle: q['title']),
                 ),
               ),
             );
@@ -211,7 +249,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   }
 }
 
-// ── Quiz Card ──────────────────────────────────────────────────────────────────
+// ── Quiz Card ─────────────────────────────────────────────────────────────────
 class _QuizCard extends StatefulWidget {
   final Map<String, dynamic> quiz;
   final VoidCallback onEdit;
@@ -240,159 +278,155 @@ class _QuizCardState extends State<_QuizCard> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onManageQuestions,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: _hovered ? color.withValues(alpha: 0.4) : AppColors.border,
-              width: _hovered ? 1.5 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _hovered
-                    ? color.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.03),
-                blurRadius: _hovered ? 20 : 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+      // No outer GestureDetector — the "الأسئلة" button is the single clear CTA.
+      // This removes the ambiguous "click anywhere on card" vs "click the button" conflict.
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: _hovered ? color.withValues(alpha: 0.4) : AppColors.border,
+            width: _hovered ? 1.5 : 1,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top: icon + actions
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            color.withValues(alpha: 0.2),
-                            color.withValues(alpha: 0.06),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: _hovered
+                  ? color.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.03),
+              blurRadius: _hovered ? 20 : 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Top: icon + edit/delete ──
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          color.withValues(alpha: 0.2),
+                          color.withValues(alpha: 0.06),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      child: Icon(Icons.quiz_rounded, color: color, size: 22),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const Spacer(),
-                    _iconAction(
-                      Icons.edit_outlined,
-                      AppColors.statBlue,
-                      widget.onEdit,
-                      'تعديل',
-                    ),
-                    const SizedBox(width: 4),
-                    _iconAction(
-                      Icons.delete_outline_rounded,
-                      AppColors.danger,
-                      widget.onDelete,
-                      'حذف',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // Title
-                Text(
-                  q['title'],
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                    color: AppColors.textPrimary,
+                    child: Icon(Icons.quiz_rounded, color: color, size: 22),
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
+                  const Spacer(),
+                  _iconAction(
+                    Icons.edit_outlined,
+                    AppColors.statBlue,
+                    widget.onEdit,
+                    'تعديل',
+                  ),
+                  const SizedBox(width: 4),
+                  _iconAction(
+                    Icons.delete_outline_rounded,
+                    AppColors.danger,
+                    widget.onDelete,
+                    'حذف',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
 
-                // Linked lesson
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.play_lesson_outlined,
-                      size: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        q['lesson'],
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              // ── Title ──
+              Text(
+                q['title'],
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  color: AppColors.textPrimary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 6),
+
+              // ── Linked lesson ──
+              Row(
+                children: [
+                  const Icon(
+                    Icons.play_lesson_outlined,
+                    size: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      q['lesson'] as String? ?? '—',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
 
-                const Spacer(),
+              const Spacer(),
 
-                // Meta chips + manage button
-                Row(
-                  children: [
-                    _chip(
-                      '${q['questionsCount']} سؤال',
-                      Icons.help_outline_rounded,
-                      color,
-                    ),
-                    const SizedBox(width: 8),
-                    _chip(
-                      '${q['duration']} دقيقة',
-                      Icons.timer_outlined,
-                      AppColors.statOrange,
-                    ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: widget.onManageQuestions,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
+              // ── Meta chips + manage button ──
+              Row(
+                children: [
+                  _chip(
+                    '${q['questionsCount']} سؤال',
+                    Icons.help_outline_rounded,
+                    color,
+                  ),
+                  const SizedBox(width: 8),
+                  _chip(
+                    '${q['duration']} دقيقة',
+                    Icons.timer_outlined,
+                    AppColors.statOrange,
+                  ),
+                  const Spacer(),
+                  // Single clear CTA — no duplicate GestureDetector on parent
+                  GestureDetector(
+                    onTap: widget.onManageQuestions,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: color.withValues(alpha: 0.25),
                         ),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.25),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.list_alt_rounded,
-                              size: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.list_alt_rounded, size: 14, color: color),
+                          const SizedBox(width: 6),
+                          Text(
+                            'الأسئلة',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                               color: color,
                             ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'الأسئلة',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: color,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

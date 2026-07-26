@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/data/mock_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
@@ -24,7 +25,7 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
           'id': 'l1',
           'title': 'الألكانات والألكينات',
           'type': 'video',
-          'duration': '15:30',
+          'duration': '',
           'isLocked': false,
           'videoUrl': 'https://vimeo.com/...',
           'hasPdf': true,
@@ -34,7 +35,7 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
           'id': 'l2',
           'title': 'ملخص الفصل الأول - مراجعة شاملة',
           'type': 'quiz',
-          'duration': '10:00',
+          'duration': '',
           'isLocked': true,
           'videoUrl': 'https://vimeo.com/...',
           'hasPdf': false,
@@ -71,8 +72,14 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('فصل مغلق', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('يحتاج الطالب للاشتراك لفتحه', style: TextStyle(fontSize: 12)),
+              title: const Text(
+                'فصل مغلق',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'يحتاج الطالب للاشتراك لفتحه',
+                style: TextStyle(fontSize: 12),
+              ),
               value: isLocked,
               onChanged: (v) => setDialogState(() => isLocked = v),
               activeThumbColor: AppColors.primary,
@@ -80,8 +87,14 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('مخفي مؤقتاً', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('لن يظهر للطلاب حتى تُفعّله', style: TextStyle(fontSize: 12)),
+              title: const Text(
+                'مخفي مؤقتاً',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'لن يظهر للطلاب حتى تُفعّله',
+                style: TextStyle(fontSize: 12),
+              ),
               value: isHidden,
               onChanged: (v) => setDialogState(() => isHidden = v),
               activeThumbColor: AppColors.primary,
@@ -94,7 +107,10 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
   }
 
   // ─── Lesson Form ─────────────────────────────────────────────────────────────
-  void _showLessonForm({required String chapterId, Map<String, dynamic>? lesson}) {
+  void _showLessonForm({
+    required String chapterId,
+    Map<String, dynamic>? lesson,
+  }) {
     String? selectedQuizId = lesson?['quizId'];
     bool isLocked = lesson?['isLocked'] ?? true;
 
@@ -116,35 +132,28 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             // Section: Video
             _sectionLabel('المحتوى والتفاصيل', Icons.videocam_rounded),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    decoration: InputDecoration(
-                      labelText: 'نوع الدرس',
-                      filled: true,
-                      fillColor: AppColors.background,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                      prefixIcon: const Icon(Icons.category_rounded, color: AppColors.textSecondary, size: 20),
-                    ),
-                    initialValue: 'video',
-                    items: const [
-                      DropdownMenuItem(value: 'video', child: Text('فيديو')),
-                      DropdownMenuItem(value: 'quiz', child: Text('اختبار')),
-                      DropdownMenuItem(value: 'pdf', child: Text('ملف PDF')),
-                    ],
-                    onChanged: (v) {},
-                  ),
+            DropdownButtonFormField<String>(
+              decoration: InputDecoration(
+                labelText: 'نوع الدرس',
+                filled: true,
+                fillColor: AppColors.background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
                 ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: CustomTextField(
-                    label: 'مدة الدرس (duration)',
-                    hint: 'مثال: 15:30',
-                    prefixIcon: Icons.timer_rounded,
-                  ),
+                prefixIcon: const Icon(
+                  Icons.category_rounded,
+                  color: AppColors.textSecondary,
+                  size: 20,
                 ),
+              ),
+              initialValue: 'video',
+              items: const [
+                DropdownMenuItem(value: 'video', child: Text('فيديو')),
+                DropdownMenuItem(value: 'quiz', child: Text('اختبار')),
+                DropdownMenuItem(value: 'pdf', child: Text('ملف PDF')),
               ],
+              onChanged: (v) {},
             ),
             const SizedBox(height: 16),
             const CustomTextField(
@@ -179,14 +188,26 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                 hintText: 'اختر اختباراً أو اتركه فارغاً',
                 filled: true,
                 fillColor: AppColors.background,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                prefixIcon: const Icon(Icons.quiz_rounded, color: AppColors.textSecondary, size: 20),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                prefixIcon: const Icon(
+                  Icons.quiz_rounded,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
               ),
               initialValue: selectedQuizId,
-              items: const [
-                DropdownMenuItem(value: null, child: Text('بدون اختبار')),
-                DropdownMenuItem(value: 'q1', child: Text('اختبار: الهيدروكربونات')),
-                DropdownMenuItem(value: 'q2', child: Text('اختبار: مراجعة الفصل الأول')),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('بدون اختبار')),
+                // Dynamic — reflects whatever quizzes exist in MockStore
+                ...MockStore.quizzes.map(
+                  (q) => DropdownMenuItem(
+                    value: q['id'] as String,
+                    child: Text(q['title'] as String),
+                  ),
+                ),
               ],
               onChanged: (v) => setDialogState(() => selectedQuizId = v),
             ),
@@ -196,8 +217,14 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             _sectionLabel('الإعدادات', Icons.settings_rounded),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('درس مغلق', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('لا يُشاهَد بدون وصول مدفوع', style: TextStyle(fontSize: 12)),
+              title: const Text(
+                'درس مغلق',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'لا يُشاهَد بدون وصول مدفوع',
+                style: TextStyle(fontSize: 12),
+              ),
               value: isLocked,
               onChanged: (v) => setDialogState(() => isLocked = v),
               activeThumbColor: AppColors.primary,
@@ -210,15 +237,27 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
   }
 
   // ─── Delete confirmation ──────────────────────────────────────────────────────
-  void _confirmDelete(BuildContext context, String title, VoidCallback onConfirm) {
+  void _confirmDelete(
+    BuildContext context,
+    String title,
+    VoidCallback onConfirm,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('تأكيد الحذف', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: Text('هل أنت متأكد من حذف "$title"؟\nلا يمكن التراجع عن هذا الإجراء.'),
+        title: const Text(
+          'تأكيد الحذف',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'هل أنت متأكد من حذف "$title"؟\nلا يمكن التراجع عن هذا الإجراء.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
@@ -227,7 +266,9 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               elevation: 0,
             ),
             child: const Text('حذف'),
@@ -244,10 +285,20 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.3),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+            letterSpacing: 0.3,
+          ),
         ),
         const SizedBox(width: 16),
-        Expanded(child: Container(height: 1, color: AppColors.primaryLight.withValues(alpha: 0.3))),
+        Expanded(
+          child: Container(
+            height: 1,
+            color: AppColors.primaryLight.withValues(alpha: 0.3),
+          ),
+        ),
       ],
     );
   }
@@ -264,13 +315,31 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('مُنشئ المحتوى', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 18)),
+            const Text(
+              'مُنشئ المحتوى',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+              ),
+            ),
             const SizedBox(height: 2),
             Row(
               children: [
-                const Icon(Icons.school_rounded, size: 14, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.school_rounded,
+                  size: 14,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: 6),
-                Text(widget.courseTitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(
+                  widget.courseTitle,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ],
@@ -281,13 +350,18 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             child: ElevatedButton.icon(
               onPressed: () => _showChapterForm(),
               icon: const Icon(Icons.create_new_folder_rounded, size: 20),
-              label: const Text('فصل جديد', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              label: const Text(
+                'فصل جديد',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -314,10 +388,13 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                   index: index,
                   chapter: chapter,
                   onEditChapter: () => _showChapterForm(chapter: chapter),
-                  onDeleteChapter: () => _confirmDelete(context, chapter['title'], () {}),
+                  onDeleteChapter: () =>
+                      _confirmDelete(context, chapter['title'], () {}),
                   onAddLesson: () => _showLessonForm(chapterId: chapter['id']),
-                  onEditLesson: (lesson) => _showLessonForm(chapterId: chapter['id'], lesson: lesson),
-                  onDeleteLesson: (lessonTitle) => _confirmDelete(context, lessonTitle, () {}),
+                  onEditLesson: (lesson) =>
+                      _showLessonForm(chapterId: chapter['id'], lesson: lesson),
+                  onDeleteLesson: (lessonTitle) =>
+                      _confirmDelete(context, lessonTitle, () {}),
                 );
               },
             ),
@@ -334,7 +411,11 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: AppColors.border),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 20, offset: const Offset(0, 5)),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 20,
+              offset: const Offset(0, 5),
+            ),
           ],
         ),
         child: Column(
@@ -346,26 +427,49 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                 color: AppColors.primaryLight.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.library_books_rounded, size: 72, color: AppColors.primary),
+              child: const Icon(
+                Icons.library_books_rounded,
+                size: 72,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(height: 32),
-            const Text('لا توجد فصول بعد', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+            const Text(
+              'لا توجد فصول بعد',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+              ),
+            ),
             const SizedBox(height: 12),
             const Text(
               'ابدأ ببناء محتوى الكورس عن طريق إضافة الفصل الأول، ثم قم بإضافة الدروس ومقاطع الفيديو بداخله.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 15, height: 1.5),
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 15,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 32),
             ElevatedButton.icon(
               onPressed: () => _showChapterForm(),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('إضافة الفصل الأول', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: const Text(
+                'إضافة الفصل الأول',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 elevation: 0,
               ),
             ),
@@ -400,7 +504,7 @@ class _PremiumChapterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lessons = chapter['lessons'] as List;
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       decoration: BoxDecoration(
@@ -423,7 +527,9 @@ class _PremiumChapterCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             decoration: BoxDecoration(
               color: AppColors.background.withValues(alpha: 0.5),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
               border: const Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
@@ -438,7 +544,11 @@ class _PremiumChapterCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Icon(Icons.drag_indicator_rounded, color: AppColors.textSecondary, size: 20),
+                    child: const Icon(
+                      Icons.drag_indicator_rounded,
+                      color: AppColors.textSecondary,
+                      size: 20,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -448,7 +558,11 @@ class _PremiumChapterCard extends StatelessWidget {
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.folder_rounded, color: AppColors.primary, size: 22),
+                  child: const Icon(
+                    Icons.folder_rounded,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -457,19 +571,35 @@ class _PremiumChapterCard extends StatelessWidget {
                     children: [
                       Text(
                         chapter['title'],
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          _buildBadge('${lessons.length} ${lessons.length == 1 ? "درس" : "دروس"}', AppColors.textSecondary, AppColors.background),
+                          _buildBadge(
+                            '${lessons.length} ${lessons.length == 1 ? "درس" : "دروس"}',
+                            AppColors.textSecondary,
+                            AppColors.background,
+                          ),
                           if (chapter['isLocked']) ...[
                             const SizedBox(width: 8),
-                            _buildBadge('مغلق', AppColors.warning, AppColors.warning.withValues(alpha: 0.1)),
+                            _buildBadge(
+                              'مغلق',
+                              AppColors.warning,
+                              AppColors.warning.withValues(alpha: 0.1),
+                            ),
                           ],
                           if (chapter['isHidden']) ...[
                             const SizedBox(width: 8),
-                            _buildBadge('مخفي', AppColors.textSecondary, AppColors.background),
+                            _buildBadge(
+                              'مخفي',
+                              AppColors.textSecondary,
+                              AppColors.background,
+                            ),
                           ],
                         ],
                       ),
@@ -480,9 +610,19 @@ class _PremiumChapterCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _actionBtn(Icons.edit_rounded, AppColors.statBlue, onEditChapter, 'تعديل الفصل'),
+                    _actionBtn(
+                      Icons.edit_rounded,
+                      AppColors.statBlue,
+                      onEditChapter,
+                      'تعديل الفصل',
+                    ),
                     const SizedBox(width: 8),
-                    _actionBtn(Icons.delete_rounded, AppColors.danger, onDeleteChapter, 'حذف الفصل'),
+                    _actionBtn(
+                      Icons.delete_rounded,
+                      AppColors.danger,
+                      onDeleteChapter,
+                      'حذف الفصل',
+                    ),
                   ],
                 ),
               ],
@@ -493,23 +633,30 @@ class _PremiumChapterCard extends StatelessWidget {
           if (lessons.isEmpty)
             _buildEmptyLessons()
           else
-            ...List.generate(lessons.length, (i) => _PremiumLessonRow(
-                  lesson: lessons[i],
-                  index: i,
-                  isLast: i == lessons.length - 1,
-                  onEdit: () => onEditLesson(lessons[i]),
-                  onDelete: () => onDeleteLesson(lessons[i]['title']),
-                )),
+            ...List.generate(
+              lessons.length,
+              (i) => _PremiumLessonRow(
+                lesson: lessons[i],
+                index: i,
+                isLast: i == lessons.length - 1,
+                onEdit: () => onEditLesson(lessons[i]),
+                onDelete: () => onDeleteLesson(lessons[i]['title']),
+              ),
+            ),
 
           // ── Add Lesson Button ──
           InkWell(
             onTap: onAddLesson,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(20),
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               decoration: BoxDecoration(
                 color: AppColors.primaryLight.withValues(alpha: 0.15),
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
                 border: const Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Row(
@@ -521,12 +668,20 @@ class _PremiumChapterCard extends StatelessWidget {
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Text(
                     'إضافة درس جديد',
-                    style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 15),
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
                   ),
                 ],
               ),
@@ -551,10 +706,21 @@ class _PremiumChapterCard extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.border),
             ),
-            child: const Icon(Icons.video_library_rounded, size: 32, color: AppColors.textMuted),
+            child: const Icon(
+              Icons.video_library_rounded,
+              size: 32,
+              color: AppColors.textMuted,
+            ),
           ),
           const SizedBox(height: 16),
-          const Text('لا توجد دروس في هذا الفصل', style: TextStyle(color: AppColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w700)),
+          const Text(
+            'لا توجد دروس في هذا الفصل',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -568,11 +734,23 @@ class _PremiumChapterCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
-      child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
     );
   }
 
-  Widget _actionBtn(IconData icon, Color color, VoidCallback onTap, String tooltip) {
+  Widget _actionBtn(
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+    String tooltip,
+  ) {
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -626,9 +804,13 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: _hovered ? AppColors.primaryLight.withValues(alpha: 0.15) : AppColors.surface,
+          color: _hovered
+              ? AppColors.primaryLight.withValues(alpha: 0.15)
+              : AppColors.surface,
           border: Border(
-            bottom: widget.isLast ? BorderSide.none : const BorderSide(color: AppColors.border),
+            bottom: widget.isLast
+                ? BorderSide.none
+                : const BorderSide(color: AppColors.border),
           ),
         ),
         child: Padding(
@@ -647,11 +829,15 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
                 ),
                 child: Text(
                   '${widget.index + 1}',
-                  style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.textSecondary, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Lesson Icon
               Container(
                 padding: const EdgeInsets.all(12),
@@ -659,10 +845,14 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
                   color: AppColors.statPurple.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.play_arrow_rounded, color: AppColors.statPurple, size: 20),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  color: AppColors.statPurple,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 16),
-              
+
               // Title and Badges
               Expanded(
                 child: Column(
@@ -673,7 +863,9 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
-                        color: _hovered ? AppColors.primaryDark : AppColors.textPrimary,
+                        color: _hovered
+                            ? AppColors.primaryDark
+                            : AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -684,19 +876,30 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
                         if (isLocked)
                           _badge('مغلق', Icons.lock_rounded, AppColors.warning)
                         else
-                          _badge('مفتوح', Icons.lock_open_rounded, AppColors.statGreen),
-                        if (widget.lesson['duration'] != null)
-                          _badge(widget.lesson['duration'], Icons.timer_rounded, AppColors.statOrange),
+                          _badge(
+                            'مفتوح',
+                            Icons.lock_open_rounded,
+                            AppColors.statGreen,
+                          ),
+
                         if (hasPdf)
-                          _badge('PDF', Icons.picture_as_pdf_rounded, AppColors.danger),
+                          _badge(
+                            'PDF',
+                            Icons.picture_as_pdf_rounded,
+                            AppColors.danger,
+                          ),
                         if (hasQuiz)
-                          _badge('اختبار', Icons.quiz_rounded, AppColors.statPurple),
+                          _badge(
+                            'اختبار',
+                            Icons.quiz_rounded,
+                            AppColors.statPurple,
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
-              
+
               // Actions
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
@@ -704,9 +907,19 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _actionBtn(Icons.edit_rounded, AppColors.statBlue, widget.onEdit, 'تعديل الدرس'),
+                    _actionBtn(
+                      Icons.edit_rounded,
+                      AppColors.statBlue,
+                      widget.onEdit,
+                      'تعديل الدرس',
+                    ),
                     const SizedBox(width: 8),
-                    _actionBtn(Icons.delete_rounded, AppColors.danger, widget.onDelete, 'حذف الدرس'),
+                    _actionBtn(
+                      Icons.delete_rounded,
+                      AppColors.danger,
+                      widget.onDelete,
+                      'حذف الدرس',
+                    ),
                   ],
                 ),
               ),
@@ -730,13 +943,25 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
         children: [
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
-          Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _actionBtn(IconData icon, Color color, VoidCallback onTap, String tooltip) {
+  Widget _actionBtn(
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+    String tooltip,
+  ) {
     return Tooltip(
       message: tooltip,
       child: InkWell(

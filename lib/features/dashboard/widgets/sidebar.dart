@@ -44,46 +44,12 @@ class _SidebarState extends State<Sidebar> {
           Container(
             padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primaryDark],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.change_history_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'AzEra',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    Text(
-                      'لوحة الإدارة',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                Image.asset(
+                  'assets/icons/AzLogo.webp',
+                  width: 100,
+                  height: 100,
                 ),
               ],
             ),
@@ -95,20 +61,6 @@ class _SidebarState extends State<Sidebar> {
             margin: const EdgeInsets.symmetric(horizontal: 16),
           ),
           const SizedBox(height: 16),
-
-          // ── Section label ─────────────────────────────────────
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(
-              'القائمة الرئيسية',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
 
           // ── Items ─────────────────────────────────────────────
           Expanded(

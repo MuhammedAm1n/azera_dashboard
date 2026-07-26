@@ -4,6 +4,7 @@ import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
 import '../../../core/widgets/file_upload_widget.dart';
 import 'course_content_screen.dart';
+import 'course_students_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
@@ -379,6 +380,18 @@ class _CoursesScreenState extends State<CoursesScreen> {
                           ),
                         );
                       },
+                      onViewStudents: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CourseStudentsScreen(
+                              courseId: filtered[index]['id'],
+                              courseTitle: filtered[index]['title'],
+                              courseThumbnail: filtered[index]['thumbnailUrl'],
+                            ),
+                          ),
+                        );
+                      },
                     );
                   },
                 ),
@@ -424,11 +437,13 @@ class _PremiumCourseCard extends StatefulWidget {
   final Map<String, dynamic> course;
   final VoidCallback onEdit;
   final VoidCallback onManageContent;
+  final VoidCallback onViewStudents;
 
   const _PremiumCourseCard({
     required this.course,
     required this.onEdit,
     required this.onManageContent,
+    required this.onViewStudents,
   });
 
   @override
@@ -663,24 +678,54 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
               ),
               child: Row(
                 children: [
-                  Expanded(
-                    flex: 1,
-                    child: Tooltip(
-                      message: 'تعديل بيانات الكورس',
-                      child: InkWell(
-                        onTap: widget.onEdit,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 14),
-                          child: Icon(
-                            Icons.settings_rounded,
-                            color: AppColors.textSecondary,
-                            size: 20,
-                          ),
+                  // Settings
+                  Tooltip(
+                    message: 'تعديل بيانات الكورس',
+                    child: InkWell(
+                      onTap: widget.onEdit,
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 14),
+                        child: Icon(
+                          Icons.settings_rounded,
+                          color: AppColors.textSecondary,
+                          size: 20,
                         ),
                       ),
                     ),
                   ),
                   Container(width: 1, height: 24, color: AppColors.border),
+                  // Students
+                  Expanded(
+                    flex: 2,
+                    child: InkWell(
+                      onTap: widget.onViewStudents,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.people_alt_rounded,
+                              size: 16,
+                              color: AppColors.statGreen,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'الطلاب',
+                              style: TextStyle(
+                                color: AppColors.statGreen,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(width: 1, height: 24, color: AppColors.border),
+                  // Manage Content
                   Expanded(
                     flex: 3,
                     child: InkWell(
@@ -692,10 +737,10 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                           children: [
                             const Icon(
                               Icons.edit_document,
-                              size: 18,
+                              size: 16,
                               color: AppColors.primary,
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             Text(
                               'إدارة المحتوى',
                               style: TextStyle(
@@ -703,7 +748,7 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                                 fontWeight: _hovered
                                     ? FontWeight.w900
                                     : FontWeight.w700,
-                                fontSize: 14,
+                                fontSize: 13,
                               ),
                             ),
                           ],

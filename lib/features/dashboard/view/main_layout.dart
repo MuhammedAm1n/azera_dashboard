@@ -18,8 +18,8 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _selectedIndex = 0;
 
-  final List<Widget> _screens = [
-    const DashboardScreen(),
+  List<Widget> get _screens => [
+    DashboardScreen(onNavigate: (i) => setState(() => _selectedIndex = i)),
     const UniversitiesScreen(),
     const CoursesScreen(),
     const StudentsScreen(),
@@ -120,7 +120,10 @@ class _TopBar extends StatelessWidget {
         children: [
           if (showMenu) ...[
             IconButton(
-              icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+              icon: const Icon(
+                Icons.menu_rounded,
+                color: AppColors.textPrimary,
+              ),
               onPressed: onMenuPressed,
             ),
             const SizedBox(width: 12),
