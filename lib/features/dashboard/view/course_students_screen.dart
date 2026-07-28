@@ -1043,55 +1043,46 @@ class _StudentRowState extends State<_StudentRow> {
                 child: SizedBox(
                   width: 40,
                   height: 40,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    child: (widget.isSelected || _hovered)
-                        ? Checkbox(
-                            key: ValueKey('cb_${s['userId']}'),
-                            value: widget.isSelected,
-                            onChanged: (_) => widget.onToggleSelect(),
-                            activeColor: AppColors.primary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
+                  child: (widget.isSelected || _hovered)
+                      ? Checkbox(
+                          value: widget.isSelected,
+                          onChanged: (_) => widget.onToggleSelect(),
+                          activeColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        )
+                      : Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundColor: AppColors.primaryLight
+                                  .withValues(alpha: 0.6),
+                              child: Text(
+                                initials,
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
                             ),
-                          )
-                        : SizedBox(
-                            key: ValueKey('av_${s['userId']}'),
-                            width: 40,
-                            height: 40,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                CircleAvatar(
-                                  radius: 20,
-                                  backgroundColor: AppColors.primaryLight
-                                      .withValues(alpha: 0.6),
-                                  child: Text(
-                                    initials,
-                                    style: const TextStyle(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
+                            if (widget.isRevoked)
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.danger,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                                if (widget.isRevoked)
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.danger,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                  ),
+                              ),
+                          ],
+                        ),
                 ),
               ),
               const SizedBox(width: 16),
