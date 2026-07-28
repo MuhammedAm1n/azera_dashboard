@@ -19,6 +19,7 @@ class CourseStudentsScreen extends StatefulWidget {
 
 class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
   String _search = '';
+  final Set<String> _selectedIds = {};
 
   // Mock enrolled students — each represents an "approved" request
   final List<Map<String, dynamic>> _students = [
@@ -28,7 +29,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'name': 'أحمد محمود علي',
       'phone': '+966 50 123 4567',
       'email': 'ahmed.m@example.com',
-      'avatarUrl': 'https://i.pravatar.cc/150?u=a1',
+      'avatarUrl': null,
       'universityName': 'جامعة الملك سعود',
       'enrolledAt': '2026-07-10',
       'status': 'approved',
@@ -39,7 +40,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'name': 'سارة خالد عمر',
       'phone': '+966 55 987 6543',
       'email': 'sara.khalid@test.com',
-      'avatarUrl': 'https://i.pravatar.cc/150?u=a2',
+      'avatarUrl': null,
       'universityName': 'جامعة الملك عبدالعزيز',
       'enrolledAt': '2026-07-12',
       'status': 'approved',
@@ -61,7 +62,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'name': 'نورة فيصل الغامدي',
       'phone': '+966 56 444 5566',
       'email': 'noura.faisal@mail.com',
-      'avatarUrl': 'https://i.pravatar.cc/150?u=a4',
+      'avatarUrl': null,
       'universityName': 'جامعة الملك فهد للبترول والمعادن',
       'enrolledAt': '2026-07-18',
       'status': 'approved',
@@ -72,7 +73,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'name': 'عبدالرحمن إبراهيم',
       'phone': '+966 59 222 3344',
       'email': 'abdo.ibrahim@edu.com',
-      'avatarUrl': 'https://i.pravatar.cc/150?u=a5',
+      'avatarUrl': null,
       'universityName': 'جامعة الملك عبدالعزيز',
       'enrolledAt': '2026-07-20',
       'status': 'approved',
@@ -89,14 +90,187 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
     final source = _activeTab == 0 ? _active : _revoked;
     if (_search.isEmpty) return source;
     return source
-        .where((s) =>
-            (s['name'] as String).contains(_search) ||
-            (s['phone'] as String).contains(_search) ||
-            (s['universityName'] as String).contains(_search))
+        .where(
+          (s) =>
+              (s['name'] as String).contains(_search) ||
+              (s['phone'] as String).contains(_search) ||
+              (s['universityName'] as String).contains(_search),
+        )
         .toList();
   }
 
   int _activeTab = 0; // 0 = enrolled, 1 = revoked
+
+  bool get _allFilteredSelected =>
+      _filtered.isNotEmpty &&
+      _filtered.every((s) => _selectedIds.contains(s['userId']));
+
+  void _toggleSelectAll() {
+    setState(() {
+      if (_allFilteredSelected) {
+        for (final s in _filtered) {
+          _selectedIds.remove(s['userId']);
+        }
+      } else {
+        for (final s in _filtered) {
+          _selectedIds.add(s['userId']);
+        }
+      }
+    });
+  }
+
+  void _toggleSelect(String userId) {
+    setState(() {
+      if (_selectedIds.contains(userId)) {
+        _selectedIds.remove(userId);
+      } else {
+        _selectedIds.add(userId);
+      }
+    });
+  }
+
+  void _bulkRevoke() {
+    final count = _selectedIds.length;
+    final names = _students
+        .where((s) => _selectedIds.contains(s['userId']))
+        .map((s) => s['name'] as String)
+        .join('، ');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+        actionsPadding: const EdgeInsets.all(16),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.danger.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.block_rounded,
+                color: AppColors.danger,
+                size: 28,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'إلغاء وصول $count طلاب',
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              names,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    side: const BorderSide(color: AppColors.border),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    'إلغاء',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    setState(() {
+                      for (final s in _students) {
+                        if (_selectedIds.contains(s['userId'])) {
+                          s['status'] = 'rejected';
+                        }
+                      }
+                      _selectedIds.clear();
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('تم إلغاء وصول $count طالب'),
+                        backgroundColor: AppColors.danger,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.danger,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    'تأكيد',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _bulkRestore() {
+    final count = _selectedIds.length;
+    setState(() {
+      for (final s in _students) {
+        if (_selectedIds.contains(s['userId'])) {
+          s['status'] = 'approved';
+        }
+      }
+      _selectedIds.clear();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Text('تم إعادة وصول $count طالب بنجاح'),
+          ],
+        ),
+        backgroundColor: AppColors.statGreen,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
 
   void _revokeAccess(Map<String, dynamic> student) {
     showDialog(
@@ -105,7 +279,11 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 24),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: AppColors.danger,
+              size: 24,
+            ),
             SizedBox(width: 10),
             Text(
               'إلغاء الوصول',
@@ -128,20 +306,25 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                 color: AppColors.danger.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                    color: AppColors.danger.withValues(alpha: 0.2)),
+                  color: AppColors.danger.withValues(alpha: 0.2),
+                ),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.info_outline_rounded,
-                      size: 16, color: AppColors.danger),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: AppColors.danger,
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'سيفقد الطالب الوصول فوراً ويمكن إعادته لاحقاً من طلبات الاشتراك.',
                       style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.danger,
-                          height: 1.5),
+                        fontSize: 12,
+                        color: AppColors.danger,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                 ],
@@ -152,8 +335,10 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء',
-                style: TextStyle(color: AppColors.textSecondary)),
+            child: const Text(
+              'إلغاء',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           ElevatedButton.icon(
             onPressed: () {
@@ -163,29 +348,35 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                 SnackBar(
                   content: Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded,
-                          color: Colors.white, size: 20),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
-                      Text(
-                          'تم إلغاء وصول ${student['name']} بنجاح'),
+                      Text('تم إلغاء وصول ${student['name']} بنجاح'),
                     ],
                   ),
                   backgroundColor: AppColors.danger,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               );
             },
             icon: const Icon(Icons.block_rounded, size: 18),
-            label: const Text('إلغاء الوصول',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            label: const Text(
+              'إلغاء الوصول',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ],
@@ -199,16 +390,18 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_rounded,
-                color: Colors.white, size: 20),
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Text('تم إعادة وصول ${student['name']} بنجاح'),
           ],
         ),
         backgroundColor: AppColors.statGreen,
         behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -261,8 +454,11 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
             ),
             Row(
               children: [
-                const Icon(Icons.school_rounded,
-                    size: 13, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.school_rounded,
+                  size: 13,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: 5),
                 Text(
                   widget.courseTitle,
@@ -315,90 +511,199 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
             color: AppColors.danger,
           ),
           const SizedBox(width: 16),
-          _StatCard(
-            icon: Icons.trending_up_rounded,
-            label: 'معدل الإكمال',
-            value: '78%',
-            color: AppColors.statGreen,
-          ),
-          const Spacer(),
-          // Course thumbnail preview
-          if (widget.courseThumbnail != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                widget.courseThumbnail!,
-                width: 80,
-                height: 56,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox(),
-              ),
-            ),
         ],
       ),
     );
   }
 
   Widget _buildSearchAndTabs() {
-    return Row(
+    final hasSelection = _selectedIds.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Tabs
-        _TabBtn(
-          label: 'مسجّلون',
-          count: _active.length,
-          active: _activeTab == 0,
-          color: AppColors.primary,
-          onTap: () => setState(() {
-            _activeTab = 0;
-            _search = '';
-          }),
-        ),
-        const SizedBox(width: 10),
-        _TabBtn(
-          label: 'مُلغى وصولهم',
-          count: _revoked.length,
-          active: _activeTab == 1,
-          color: AppColors.danger,
-          onTap: () => setState(() {
-            _activeTab = 1;
-            _search = '';
-          }),
-        ),
-        const Spacer(),
-        // Search
-        SizedBox(
-          width: 280,
-          height: 44,
-          child: TextField(
-            onChanged: (v) => setState(() => _search = v),
-            decoration: InputDecoration(
-              hintText: 'ابحث عن طالب...',
-              hintStyle: const TextStyle(
-                  color: AppColors.textMuted, fontSize: 13),
-              prefixIcon: const Icon(Icons.search_rounded,
-                  color: AppColors.textSecondary, size: 20),
-              filled: true,
-              fillColor: AppColors.surface,
-              contentPadding: EdgeInsets.zero,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 1.5),
+        Row(
+          children: [
+            // Tabs
+            _TabBtn(
+              label: 'مسجّلون',
+              count: _active.length,
+              active: _activeTab == 0,
+              color: AppColors.primary,
+              onTap: () => setState(() {
+                _activeTab = 0;
+                _search = '';
+                _selectedIds.clear();
+              }),
+            ),
+            const SizedBox(width: 10),
+            _TabBtn(
+              label: 'مُلغى وصولهم',
+              count: _revoked.length,
+              active: _activeTab == 1,
+              color: AppColors.danger,
+              onTap: () => setState(() {
+                _activeTab = 1;
+                _search = '';
+                _selectedIds.clear();
+              }),
+            ),
+            const Spacer(),
+            // ── Search ──
+            SizedBox(
+              width: 260,
+              height: 42,
+              child: TextField(
+                onChanged: (v) => setState(() => _search = v),
+                decoration: InputDecoration(
+                  hintText: 'ابحث عن طالب...',
+                  hintStyle: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.textSecondary,
+                    size: 19,
+                  ),
+                  suffixIcon: _search.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: AppColors.textMuted,
+                          ),
+                          onPressed: () => setState(() => _search = ''),
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  contentPadding: EdgeInsets.zero,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
-            style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary),
-          ),
+          ],
+        ),
+        // ── Bulk Action Bar ──────────────────────────────────
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          child: hasSelection
+              ? Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${_selectedIds.length} محدد',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      if (_activeTab == 0)
+                        ElevatedButton.icon(
+                          onPressed: _bulkRevoke,
+                          icon: const Icon(Icons.block_rounded, size: 15),
+                          label: const Text(
+                            'إلغاء الوصول',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.danger,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      if (_activeTab == 1)
+                        OutlinedButton.icon(
+                          onPressed: _bulkRestore,
+                          icon: const Icon(Icons.restore_rounded, size: 15),
+                          label: const Text(
+                            'إعادة الوصول',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.statGreen,
+                            side: const BorderSide(color: AppColors.statGreen),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () => setState(() => _selectedIds.clear()),
+                        child: const Text(
+                          'إلغاء التحديد',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );
@@ -424,22 +729,38 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
         children: [
           // Table header
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             decoration: const BoxDecoration(
               color: AppColors.background,
-              border:
-                  Border(bottom: BorderSide(color: AppColors.border, width: 1.5)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.border, width: 1.5),
+              ),
             ),
             child: Row(
-              children: const [
-                SizedBox(width: 40), // avatar space
-                SizedBox(width: 16),
-                Expanded(flex: 3, child: _HeaderCell('الطالب')),
-                Expanded(flex: 2, child: _HeaderCell('التواصل')),
-                Expanded(flex: 2, child: _HeaderCell('الجامعة')),
-                Expanded(flex: 2, child: _HeaderCell('تاريخ التسجيل')),
-                SizedBox(width: 130, child: _HeaderCell('الإجراء')),
+              children: [
+                // Select-all checkbox
+                SizedBox(
+                  width: 40,
+                  child: Checkbox(
+                    value: _allFilteredSelected,
+                    tristate:
+                        !_allFilteredSelected &&
+                        _filtered.any(
+                          (s) => _selectedIds.contains(s['userId']),
+                        ),
+                    onChanged: (_) => _toggleSelectAll(),
+                    activeColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                const Expanded(flex: 3, child: _HeaderCell('الطالب')),
+                const Expanded(flex: 2, child: _HeaderCell('التواصل')),
+                const Expanded(flex: 2, child: _HeaderCell('الجامعة')),
+                const Expanded(flex: 2, child: _HeaderCell('تاريخ التسجيل')),
+                const SizedBox(width: 130, child: _HeaderCell('الإجراء')),
               ],
             ),
           ),
@@ -455,6 +776,8 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                   student: s,
                   isLast: isLast,
                   isRevoked: _activeTab == 1,
+                  isSelected: _selectedIds.contains(s['userId']),
+                  onToggleSelect: () => _toggleSelect(s['userId']),
                   onRevoke: () => _revokeAccess(s),
                   onRestore: () => _restoreAccess(s),
                 );
@@ -500,8 +823,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
           const SizedBox(height: 8),
           const Text(
             'سيظهر الطلاب هنا بعد قبول طلبات الاشتراك',
-            style:
-                TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -661,6 +983,8 @@ class _StudentRow extends StatefulWidget {
   final Map<String, dynamic> student;
   final bool isLast;
   final bool isRevoked;
+  final bool isSelected;
+  final VoidCallback onToggleSelect;
   final VoidCallback onRevoke;
   final VoidCallback onRestore;
 
@@ -668,6 +992,8 @@ class _StudentRow extends StatefulWidget {
     required this.student,
     required this.isLast,
     required this.isRevoked,
+    required this.isSelected,
+    required this.onToggleSelect,
     required this.onRevoke,
     required this.onRestore,
   });
@@ -692,54 +1018,81 @@ class _StudentRowState extends State<_StudentRow> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
-          color: _hovered
+          color: widget.isSelected
+              ? AppColors.primary.withValues(alpha: 0.07)
+              : _hovered
               ? AppColors.primaryLight.withValues(alpha: 0.4)
               : AppColors.surface,
           border: Border(
             bottom: widget.isLast
                 ? BorderSide.none
-                : const BorderSide(color: AppColors.border),
+                : BorderSide(
+                    color: widget.isSelected
+                        ? AppColors.primary.withValues(alpha: 0.15)
+                        : AppColors.border,
+                  ),
           ),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           child: Row(
             children: [
-              // Avatar
-              Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor:
-                        AppColors.primaryLight.withValues(alpha: 0.6),
-                    backgroundImage: s['avatarUrl'] != null
-                        ? NetworkImage(s['avatarUrl'])
-                        : null,
-                    child: s['avatarUrl'] == null
-                        ? Text(
-                            initials,
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
+              // Checkbox / Avatar toggle
+              GestureDetector(
+                onTap: widget.onToggleSelect,
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: (widget.isSelected || _hovered)
+                        ? Checkbox(
+                            key: ValueKey('cb_${s['userId']}'),
+                            value: widget.isSelected,
+                            onChanged: (_) => widget.onToggleSelect(),
+                            activeColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           )
-                        : null,
+                        : SizedBox(
+                            key: ValueKey('av_${s['userId']}'),
+                            width: 40,
+                            height: 40,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: AppColors.primaryLight
+                                      .withValues(alpha: 0.6),
+                                  child: Text(
+                                    initials,
+                                    style: const TextStyle(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                if (widget.isRevoked)
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Container(
+                                      width: 12,
+                                      height: 12,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.danger,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                   ),
-                  if (widget.isRevoked)
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: const BoxDecoration(
-                          color: AppColors.danger,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
               const SizedBox(width: 16),
               // Name
@@ -807,8 +1160,11 @@ class _StudentRowState extends State<_StudentRow> {
                 flex: 2,
                 child: Row(
                   children: [
-                    const Icon(Icons.account_balance_rounded,
-                        size: 14, color: AppColors.primary),
+                    const Icon(
+                      Icons.account_balance_rounded,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -829,8 +1185,11 @@ class _StudentRowState extends State<_StudentRow> {
                 flex: 2,
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded,
-                        size: 13, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.calendar_today_rounded,
+                      size: 13,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       s['enrolledAt'],
@@ -850,38 +1209,51 @@ class _StudentRowState extends State<_StudentRow> {
                     ? OutlinedButton.icon(
                         onPressed: widget.onRestore,
                         icon: const Icon(Icons.restore_rounded, size: 15),
-                        label: const Text('إعادة الوصول',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700)),
+                        label: const Text(
+                          'إعادة الوصول',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.statGreen,
-                          side:
-                              const BorderSide(color: AppColors.statGreen),
+                          side: const BorderSide(color: AppColors.statGreen),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 8),
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       )
                     : ElevatedButton.icon(
                         onPressed: widget.onRevoke,
                         icon: const Icon(Icons.block_rounded, size: 15),
-                        label: const Text('إلغاء الوصول',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700)),
+                        label: const Text(
+                          'إلغاء الوصول',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              AppColors.danger.withValues(alpha: 0.08),
+                          backgroundColor: AppColors.danger.withValues(
+                            alpha: 0.08,
+                          ),
                           foregroundColor: AppColors.danger,
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 8),
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                             side: BorderSide(
-                                color:
-                                    AppColors.danger.withValues(alpha: 0.3)),
+                              color: AppColors.danger.withValues(alpha: 0.3),
+                            ),
                           ),
                         ),
                       ),

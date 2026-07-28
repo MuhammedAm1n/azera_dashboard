@@ -678,14 +678,40 @@ class _PremiumCourseCardState extends State<_PremiumCourseCard> {
                               fontSize: 13,
                             ),
                           ),
-                          Text(
-                            c['price'],
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 15,
-                            ),
-                            textDirection: TextDirection.ltr,
+                          Row(
+                            children: [
+                              if (c['salePrice'] != null) ...[
+                                Text(
+                                  c['price'],
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                  textDirection: TextDirection.ltr,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  c['salePrice'],
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 15,
+                                  ),
+                                  textDirection: TextDirection.ltr,
+                                ),
+                              ] else
+                                Text(
+                                  c['price'],
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 15,
+                                  ),
+                                  textDirection: TextDirection.ltr,
+                                ),
+                            ],
                           ),
                         ],
                       ),
