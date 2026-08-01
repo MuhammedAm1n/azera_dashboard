@@ -19,6 +19,7 @@ class CourseStudentsScreen extends StatefulWidget {
 
 class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
   String _search = '';
+  String _paymentFilter = 'all'; // 'all', 'paid', 'unpaid'
   final Set<String> _selectedIds = {};
 
   // Mock enrolled students — each represents an "approved" request
@@ -33,6 +34,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'universityName': 'جامعة الملك سعود',
       'enrolledAt': '2026-07-10',
       'status': 'approved',
+      'isPaid': true,
     },
     {
       'requestId': 'REQ-10025',
@@ -44,6 +46,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'universityName': 'جامعة الملك عبدالعزيز',
       'enrolledAt': '2026-07-12',
       'status': 'approved',
+      'isPaid': false,
     },
     {
       'requestId': 'REQ-10027',
@@ -55,6 +58,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'universityName': 'جامعة الملك سعود',
       'enrolledAt': '2026-07-15',
       'status': 'approved',
+      'isPaid': true,
     },
     {
       'requestId': 'REQ-10029',
@@ -66,6 +70,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'universityName': 'جامعة الملك فهد للبترول والمعادن',
       'enrolledAt': '2026-07-18',
       'status': 'approved',
+      'isPaid': false,
     },
     {
       'requestId': 'REQ-10031',
@@ -77,6 +82,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
       'universityName': 'جامعة الملك عبدالعزيز',
       'enrolledAt': '2026-07-20',
       'status': 'approved',
+      'isPaid': true,
     },
   ];
 
@@ -88,8 +94,14 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
 
   List<Map<String, dynamic>> get _filtered {
     final source = _activeTab == 0 ? _active : _revoked;
-    if (_search.isEmpty) return source;
-    return source
+    final paymentFiltered = source.where((s) {
+      if (_paymentFilter == 'paid') return s['isPaid'] == true;
+      if (_paymentFilter == 'unpaid') return s['isPaid'] == false;
+      return true;
+    }).toList();
+
+    if (_search.isEmpty) return paymentFiltered;
+    return paymentFiltered
         .where(
           (s) =>
               (s['name'] as String).contains(_search) ||
@@ -163,17 +175,6 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            Text(
-              names,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
           ],
         ),
         actions: [
@@ -548,6 +549,46 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
               }),
             ),
             const Spacer(),
+            // ── Payment Filter ──
+            Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _paymentFilter,
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    fontFamily: 'Tajawal', // Added just in case
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'all', child: Text('جميع الحالات')),
+                    DropdownMenuItem(value: 'paid', child: Text('مدفوع')),
+                    DropdownMenuItem(value: 'unpaid', child: Text('غير مدفوع')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) {
+                      setState(() {
+                        _paymentFilter = v;
+                        _selectedIds.clear();
+                      });
+                    }
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
             // ── Search ──
             SizedBox(
               width: 260,
@@ -760,6 +801,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                 const Expanded(flex: 2, child: _HeaderCell('التواصل')),
                 const Expanded(flex: 2, child: _HeaderCell('الجامعة')),
                 const Expanded(flex: 2, child: _HeaderCell('تاريخ التسجيل')),
+                const Expanded(flex: 1, child: _HeaderCell('الدفع')),
                 const SizedBox(width: 130, child: _HeaderCell('الإجراء')),
               ],
             ),
@@ -780,6 +822,11 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                   onToggleSelect: () => _toggleSelect(s['userId']),
                   onRevoke: () => _revokeAccess(s),
                   onRestore: () => _restoreAccess(s),
+                  onTogglePayment: () {
+                    setState(() {
+                      s['isPaid'] = !(s['isPaid'] ?? false);
+                    });
+                  },
                 );
               },
             ),
@@ -987,6 +1034,7 @@ class _StudentRow extends StatefulWidget {
   final VoidCallback onToggleSelect;
   final VoidCallback onRevoke;
   final VoidCallback onRestore;
+  final VoidCallback onTogglePayment;
 
   const _StudentRow({
     required this.student,
@@ -996,6 +1044,7 @@ class _StudentRow extends StatefulWidget {
     required this.onToggleSelect,
     required this.onRevoke,
     required this.onRestore,
+    required this.onTogglePayment,
   });
 
   @override
@@ -1191,6 +1240,42 @@ class _StudentRowState extends State<_StudentRow> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              // Payment Status
+              Expanded(
+                flex: 1,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Tooltip(
+                    message: 'تغيير حالة الدفع',
+                    child: InkWell(
+                      onTap: widget.onTogglePayment,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: s['isPaid'] == true
+                              ? AppColors.statGreen.withValues(alpha: 0.1)
+                              : AppColors.danger.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          s['isPaid'] == true ? 'مدفوع' : 'غير مدفوع',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: s['isPaid'] == true
+                                ? AppColors.statGreen
+                                : AppColors.danger,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               // Action
