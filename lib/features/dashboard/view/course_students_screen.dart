@@ -143,10 +143,6 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
 
   void _bulkRevoke() {
     final count = _selectedIds.length;
-    final names = _students
-        .where((s) => _selectedIds.contains(s['userId']))
-        .map((s) => s['name'] as String)
-        .join('، ');
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(

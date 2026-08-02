@@ -1,0 +1,90 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class CourseModel {
+  final String id;
+  final String title;
+  final String description;
+  final String? thumbnailUrl;
+  final String universityId;
+  final String universityName;
+  final String category;
+  final int lessonCount;
+  final int enrolledCount;
+  final bool isLocked;
+  final String price;
+  final String? salePrice;
+
+  const CourseModel({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.thumbnailUrl,
+    required this.universityId,
+    required this.universityName,
+    required this.category,
+    required this.lessonCount,
+    required this.enrolledCount,
+    required this.isLocked,
+    required this.price,
+    this.salePrice,
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'title': title,
+        'description': description,
+        'thumbnailUrl': thumbnailUrl,
+        'universityId': universityId,
+        'universityName': universityName,
+        'category': category,
+        'lessonCount': lessonCount,
+        'enrolledCount': enrolledCount,
+        'isLocked': isLocked,
+        'price': price,
+        'salePrice': salePrice,
+      };
+
+  factory CourseModel.fromDoc(DocumentSnapshot doc) {
+    final map = doc.data() as Map<String, dynamic>;
+    return CourseModel(
+      id: doc.id,
+      title: map['title'] ?? '',
+      description: map['description'] ?? '',
+      thumbnailUrl: map['thumbnailUrl'],
+      universityId: map['universityId'] ?? '',
+      universityName: map['universityName'] ?? '',
+      category: map['category'] ?? '',
+      lessonCount: map['lessonCount'] ?? 0,
+      enrolledCount: map['enrolledCount'] ?? 0,
+      isLocked: map['isLocked'] ?? true,
+      price: map['price'] ?? '',
+      salePrice: map['salePrice'],
+    );
+  }
+
+  CourseModel copyWith({
+    String? title,
+    String? description,
+    String? thumbnailUrl,
+    String? universityId,
+    String? universityName,
+    String? category,
+    bool? isLocked,
+    String? price,
+    String? salePrice,
+  }) =>
+      CourseModel(
+        id: id,
+        title: title ?? this.title,
+        description: description ?? this.description,
+        thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+        universityId: universityId ?? this.universityId,
+        universityName: universityName ?? this.universityName,
+        category: category ?? this.category,
+        lessonCount: lessonCount,
+        enrolledCount: enrolledCount,
+        isLocked: isLocked ?? this.isLocked,
+        price: price ?? this.price,
+        salePrice: salePrice ?? this.salePrice,
+      );
+}
