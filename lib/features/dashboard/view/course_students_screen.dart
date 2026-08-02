@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/models/request_model.dart';
 import '../../../core/theme/app_colors.dart';
+import '../cubit/request_cubit.dart';
+import '../cubit/request_state.dart';
 
 class CourseStudentsScreen extends StatefulWidget {
   final String courseId;
@@ -22,69 +26,34 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
   String _paymentFilter = 'all'; // 'all', 'paid', 'unpaid'
   final Set<String> _selectedIds = {};
 
-  // Mock enrolled students — each represents an "approved" request
-  final List<Map<String, dynamic>> _students = [
-    {
-      'requestId': 'REQ-10023',
-      'userId': 'u1',
-      'name': 'أحمد محمود علي',
-      'phone': '+966 50 123 4567',
-      'email': 'ahmed.m@example.com',
-      'avatarUrl': null,
-      'universityName': 'جامعة الملك سعود',
-      'enrolledAt': '2026-07-10',
-      'status': 'approved',
-      'isPaid': true,
-    },
-    {
-      'requestId': 'REQ-10025',
-      'userId': 'u2',
-      'name': 'سارة خالد عمر',
-      'phone': '+966 55 987 6543',
-      'email': 'sara.khalid@test.com',
-      'avatarUrl': null,
-      'universityName': 'جامعة الملك عبدالعزيز',
-      'enrolledAt': '2026-07-12',
-      'status': 'approved',
-      'isPaid': false,
-    },
-    {
-      'requestId': 'REQ-10027',
-      'userId': 'u3',
-      'name': 'محمد عبدالله الزهراني',
-      'phone': '+966 54 111 2233',
-      'email': null,
-      'avatarUrl': null,
-      'universityName': 'جامعة الملك سعود',
-      'enrolledAt': '2026-07-15',
-      'status': 'approved',
-      'isPaid': true,
-    },
-    {
-      'requestId': 'REQ-10029',
-      'userId': 'u4',
-      'name': 'نورة فيصل الغامدي',
-      'phone': '+966 56 444 5566',
-      'email': 'noura.faisal@mail.com',
-      'avatarUrl': null,
-      'universityName': 'جامعة الملك فهد للبترول والمعادن',
-      'enrolledAt': '2026-07-18',
-      'status': 'approved',
-      'isPaid': false,
-    },
-    {
-      'requestId': 'REQ-10031',
-      'userId': 'u5',
-      'name': 'عبدالرحمن إبراهيم',
-      'phone': '+966 59 222 3344',
-      'email': 'abdo.ibrahim@edu.com',
-      'avatarUrl': null,
-      'universityName': 'جامعة الملك عبدالعزيز',
-      'enrolledAt': '2026-07-20',
-      'status': 'approved',
-      'isPaid': true,
-    },
-  ];
+  List<Map<String, dynamic>> get _students {
+    final state = context.watch<RequestCubit>().state;
+    if (state is RequestLoaded) {
+      return state.requests
+          .where(
+            (r) =>
+                r.courseId == widget.courseId &&
+                (r.status == RequestStatus.approved ||
+                    r.status == RequestStatus.rejected),
+          )
+          .map(
+            (r) => {
+              'requestId': r.id,
+              'userId': r.userId,
+              'name': r.studentName,
+              'phone': r.studentPhone ?? '',
+              'email': '',
+              'avatarUrl': r.studentAvatarUrl,
+              'universityName': r.universityName,
+              'enrolledAt': r.submittedAt.toIso8601String(),
+              'status': r.status.name,
+              'isPaid': r.isPaid,
+            },
+          )
+          .toList();
+    }
+    return [];
+  }
 
   List<Map<String, dynamic>> get _active =>
       _students.where((s) => s['status'] == 'approved').toList();
@@ -198,14 +167,12 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.pop(ctx);
-                    setState(() {
-                      for (final s in _students) {
-                        if (_selectedIds.contains(s['userId'])) {
-                          s['status'] = 'rejected';
-                        }
+                    for (final s in _students) {
+                      if (_selectedIds.contains(s['userId'])) {
+                        context.read<RequestCubit>().reject(s['requestId']);
                       }
-                      _selectedIds.clear();
-                    });
+                    }
+                    setState(() => _selectedIds.clear());
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('تم إلغاء وصول $count طالب'),
@@ -241,14 +208,12 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
 
   void _bulkRestore() {
     final count = _selectedIds.length;
-    setState(() {
-      for (final s in _students) {
-        if (_selectedIds.contains(s['userId'])) {
-          s['status'] = 'approved';
-        }
+    for (final s in _students) {
+      if (_selectedIds.contains(s['userId'])) {
+        context.read<RequestCubit>().approve(s['requestId']);
       }
-      _selectedIds.clear();
-    });
+    }
+    setState(() => _selectedIds.clear());
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -340,7 +305,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
           ElevatedButton.icon(
             onPressed: () {
               Navigator.pop(ctx);
-              setState(() => student['status'] = 'rejected');
+              context.read<RequestCubit>().reject(student['requestId']);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Row(
@@ -382,7 +347,7 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
   }
 
   void _restoreAccess(Map<String, dynamic> student) {
-    setState(() => student['status'] = 'approved');
+    context.read<RequestCubit>().approve(student['requestId']);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -819,9 +784,10 @@ class _CourseStudentsScreenState extends State<CourseStudentsScreen> {
                   onRevoke: () => _revokeAccess(s),
                   onRestore: () => _restoreAccess(s),
                   onTogglePayment: () {
-                    setState(() {
-                      s['isPaid'] = !(s['isPaid'] ?? false);
-                    });
+                    context.read<RequestCubit>().updatePaymentStatus(
+                      s['requestId'],
+                      !(s['isPaid'] ?? false),
+                    );
                   },
                 );
               },

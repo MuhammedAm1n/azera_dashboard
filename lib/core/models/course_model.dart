@@ -13,6 +13,7 @@ class CourseModel {
   final bool isLocked;
   final String price;
   final String? salePrice;
+  final String totalDuration;
 
   const CourseModel({
     required this.id,
@@ -27,6 +28,7 @@ class CourseModel {
     required this.isLocked,
     required this.price,
     this.salePrice,
+    this.totalDuration = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -42,6 +44,7 @@ class CourseModel {
         'isLocked': isLocked,
         'price': price,
         'salePrice': salePrice,
+        'totalDuration': totalDuration,
       };
 
   factory CourseModel.fromDoc(DocumentSnapshot doc) {
@@ -59,6 +62,7 @@ class CourseModel {
       isLocked: map['isLocked'] ?? true,
       price: map['price'] ?? '',
       salePrice: map['salePrice'],
+      totalDuration: map['totalDuration'] ?? '',
     );
   }
 
@@ -72,6 +76,7 @@ class CourseModel {
     bool? isLocked,
     String? price,
     String? salePrice,
+    String? totalDuration,
   }) =>
       CourseModel(
         id: id,
@@ -86,5 +91,6 @@ class CourseModel {
         isLocked: isLocked ?? this.isLocked,
         price: price ?? this.price,
         salePrice: salePrice ?? this.salePrice,
+        totalDuration: totalDuration ?? this.totalDuration,
       );
 }

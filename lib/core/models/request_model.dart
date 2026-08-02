@@ -64,8 +64,12 @@ class RequestModel {
 
   factory RequestModel.fromDoc(DocumentSnapshot doc) {
     final map = doc.data() as Map<String, dynamic>;
+    return RequestModel.fromMap(map, doc.id);
+  }
+
+  factory RequestModel.fromMap(Map<String, dynamic> map, String id) {
     return RequestModel(
-      id: doc.id,
+      id: id,
       courseId: map['courseId'] ?? '',
       courseTitle: map['courseTitle'] ?? '',
       courseThumbnailUrl: map['courseThumbnailUrl'],
@@ -88,7 +92,7 @@ class RequestModel {
     );
   }
 
-  RequestModel copyWith({RequestStatus? status}) => RequestModel(
+  RequestModel copyWith({RequestStatus? status, bool? isPaid}) => RequestModel(
         id: id,
         courseId: courseId,
         courseTitle: courseTitle,
@@ -101,6 +105,6 @@ class RequestModel {
         notes: notes,
         status: status ?? this.status,
         submittedAt: submittedAt,
-        isPaid: isPaid,
+        isPaid: isPaid ?? this.isPaid,
       );
 }

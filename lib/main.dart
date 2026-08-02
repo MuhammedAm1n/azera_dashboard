@@ -16,6 +16,8 @@ import 'features/dashboard/repository/dashboard_repository.dart';
 import 'features/dashboard/repository/request_repository.dart';
 import 'features/dashboard/repository/student_repository.dart';
 import 'features/dashboard/repository/university_repository.dart';
+import 'features/dashboard/repository/quiz_repository.dart';
+import 'features/dashboard/cubit/quiz_cubit.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -48,6 +50,9 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => DashboardCubit(repository: DashboardRepository()),
+        ),
+        BlocProvider(
+          create: (_) => QuizCubit(repository: QuizRepository()),
         ),
       ],
       child: MaterialApp(

@@ -1,70 +1,67 @@
 import 'package:flutter/material.dart';
-import '../../../core/data/mock_store.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
 import '../../../core/widgets/file_upload_widget.dart';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/models/content_model.dart';
+import '../cubit/course_content_cubit.dart';
+import '../cubit/course_content_state.dart';
+import '../cubit/quiz_cubit.dart';
+import '../cubit/quiz_state.dart';
+
 class CourseContentScreen extends StatefulWidget {
+  final String courseId;
   final String courseTitle;
-  const CourseContentScreen({super.key, required this.courseTitle});
+  const CourseContentScreen({
+    super.key,
+    required this.courseId,
+    required this.courseTitle,
+  });
 
   @override
   State<CourseContentScreen> createState() => _CourseContentScreenState();
 }
 
 class _CourseContentScreenState extends State<CourseContentScreen> {
-  final List<Map<String, dynamic>> _chapters = [
-    {
-      'id': 'c1',
-      'title': 'الفصل الأول: الهيدروكربونات',
-      'isLocked': false,
-      'isHidden': false,
-      'lessons': [
-        {
-          'id': 'l1',
-          'title': 'الألكانات والألكينات',
-          'type': 'video',
-          'duration': '',
-          'isLocked': false,
-          'videoUrl': 'https://vimeo.com/...',
-          'hasPdf': true,
-          'quizId': null,
-        },
-        {
-          'id': 'l2',
-          'title': 'ملخص الفصل الأول - مراجعة شاملة',
-          'type': 'quiz',
-          'duration': '',
-          'isLocked': true,
-          'videoUrl': 'https://vimeo.com/...',
-          'hasPdf': false,
-          'quizId': 'q1',
-        },
-      ],
-    },
-    {
-      'id': 'c2',
-      'title': 'الفصل الثاني: الكحولات والأيثيرات',
-      'isLocked': true,
-      'isHidden': false,
-      'lessons': [],
-    },
-  ];
-
   // ─── Chapter Form ───────────────────────────────────────────────────────────
-  void _showChapterForm({Map<String, dynamic>? chapter}) {
-    bool isLocked = chapter?['isLocked'] ?? false;
-    bool isHidden = chapter?['isHidden'] ?? false;
+  void _showChapterForm({ChapterModel? chapter}) {
+    final titleController = TextEditingController(text: chapter?.title ?? '');
+    bool isLocked = chapter?.isLocked ?? false;
+    bool isHidden = chapter?.isHidden ?? false;
+    final cubit = context.read<CourseContentCubit>();
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => ModernDialog(
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (stateContext, setDialogState) => ModernDialog(
           title: chapter == null ? 'إضافة فصل جديد' : 'تعديل الفصل',
-          onSave: () => Navigator.pop(context),
+          onSave: () {
+            final title = titleController.text.trim();
+            if (title.isEmpty) return;
+            if (chapter == null) {
+              cubit.addChapter(
+                ChapterModel(
+                  id: '',
+                  title: title,
+                  isLocked: isLocked,
+                  isHidden: isHidden,
+                ),
+              );
+            } else {
+              cubit.updateChapter(chapter.id, {
+                'title': title,
+                'isLocked': isLocked,
+                'isHidden': isHidden,
+              });
+            }
+            Navigator.pop(context);
+          },
           children: [
-            const CustomTextField(
+            CustomTextField(
+              controller: titleController,
               label: 'عنوان الفصل',
               hint: 'مثال: الفصل الأول: الهيدروكربونات',
               prefixIcon: Icons.folder_outlined,
@@ -107,22 +104,47 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
   }
 
   // ─── Lesson Form ─────────────────────────────────────────────────────────────
-  void _showLessonForm({
-    required String chapterId,
-    Map<String, dynamic>? lesson,
-  }) {
-    String? selectedQuizId = lesson?['quizId'];
-    bool isLocked = lesson?['isLocked'] ?? true;
+  void _showLessonForm({required String chapterId, LessonModel? lesson}) {
+    final titleController = TextEditingController(text: lesson?.title ?? '');
+    final videoUrlController = TextEditingController(
+      text: lesson?.videoUrl ?? '',
+    );
+    String type = lesson?.type ?? 'video';
+    String? selectedQuizId = lesson?.quizId;
+    bool isLocked = lesson?.isLocked ?? true;
+    final cubit = context.read<CourseContentCubit>();
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => ModernDialog(
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (stateContext, setDialogState) => ModernDialog(
           title: lesson == null ? 'إضافة درس جديد' : 'تعديل الدرس',
-          onSave: () => Navigator.pop(context),
+          onSave: () {
+            final title = titleController.text.trim();
+            if (title.isEmpty) return;
+            final newLesson = LessonModel(
+              id:
+                  lesson?.id ??
+                  DateTime.now().millisecondsSinceEpoch.toString(),
+              title: title,
+              type: type,
+              isLocked: isLocked,
+              videoUrl: videoUrlController.text.trim(),
+              quizId: selectedQuizId,
+              chapterId: chapterId,
+              pdfAttachments: const [], // Update later with actual file upload
+            );
+            if (lesson == null) {
+              cubit.addLesson(chapterId, newLesson);
+            } else {
+              cubit.updateLesson(chapterId, newLesson);
+            }
+            Navigator.pop(context);
+          },
           width: 680,
           children: [
-            const CustomTextField(
+            CustomTextField(
+              controller: titleController,
               label: 'عنوان الدرس',
               hint: 'مثال: الألكانات — مقدمة وتطبيقات',
               prefixIcon: Icons.play_lesson_outlined,
@@ -147,16 +169,17 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                   size: 20,
                 ),
               ),
-              initialValue: 'video',
+              initialValue: type,
               items: const [
                 DropdownMenuItem(value: 'video', child: Text('فيديو')),
                 DropdownMenuItem(value: 'quiz', child: Text('اختبار')),
                 DropdownMenuItem(value: 'pdf', child: Text('ملف PDF')),
               ],
-              onChanged: (v) {},
+              onChanged: (v) => setDialogState(() => type = v ?? 'video'),
             ),
             const SizedBox(height: 16),
-            const CustomTextField(
+            CustomTextField(
+              controller: videoUrlController,
               label: 'رابط الفيديو (إلزامي إذا كان فيديو)',
               hint: 'Vimeo / YouTube — يُستخدم للمشاهدة في التطبيق',
               prefixIcon: Icons.video_library_rounded,
@@ -201,13 +224,22 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
               initialValue: selectedQuizId,
               items: [
                 const DropdownMenuItem(value: null, child: Text('بدون اختبار')),
-                // Dynamic — reflects whatever quizzes exist in MockStore
-                ...MockStore.quizzes.map(
-                  (q) => DropdownMenuItem(
-                    value: q['id'] as String,
-                    child: Text(q['title'] as String),
-                  ),
-                ),
+                // Dynamic — reflects whatever quizzes exist in QuizCubit
+                ...() {
+                  final state = context.read<QuizCubit>().state;
+                  if (state is QuizLoaded) {
+                    return state.quizzes.map(
+                      (q) =>
+                          DropdownMenuItem(value: q.id, child: Text(q.title)),
+                    );
+                  } else if (state is QuizActionInProgress) {
+                    return state.quizzes.map(
+                      (q) =>
+                          DropdownMenuItem(value: q.id, child: Text(q.title)),
+                    );
+                  }
+                  return <DropdownMenuItem<String>>[];
+                }(),
               ],
               onChanged: (v) => setDialogState(() => selectedQuizId = v),
             ),
@@ -367,37 +399,73 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
           ),
         ],
       ),
-      body: _chapters.isEmpty
-          ? _buildEmptyState()
-          : ReorderableListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-              itemCount: _chapters.length,
-              // FIX: Disable the default ugly drag handles that appear on the left side!
-              buildDefaultDragHandles: false,
-              onReorder: (oldIndex, newIndex) {
-                setState(() {
-                  if (newIndex > oldIndex) newIndex--;
-                  final item = _chapters.removeAt(oldIndex);
-                  _chapters.insert(newIndex, item);
-                });
-              },
-              itemBuilder: (context, index) {
-                final chapter = _chapters[index];
-                return _PremiumChapterCard(
-                  key: ValueKey(chapter['id']),
-                  index: index,
-                  chapter: chapter,
-                  onEditChapter: () => _showChapterForm(chapter: chapter),
-                  onDeleteChapter: () =>
-                      _confirmDelete(context, chapter['title'], () {}),
-                  onAddLesson: () => _showLessonForm(chapterId: chapter['id']),
-                  onEditLesson: (lesson) =>
-                      _showLessonForm(chapterId: chapter['id'], lesson: lesson),
-                  onDeleteLesson: (lessonTitle) =>
-                      _confirmDelete(context, lessonTitle, () {}),
+      body: BlocBuilder<CourseContentCubit, CourseContentState>(
+        builder: (context, state) {
+          final chapters = state is CourseContentLoaded
+              ? state.chapters
+              : state is CourseContentActionInProgress
+              ? state.chapters
+              : <ChapterModel>[];
+
+          if (state is CourseContentLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state is CourseContentError) {
+            return Center(
+              child: Text(
+                state.message,
+                style: const TextStyle(color: AppColors.danger),
+              ),
+            );
+          }
+
+          return chapters.isEmpty
+              ? _buildEmptyState()
+              : ReorderableListView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 24,
+                  ),
+                  itemCount: chapters.length,
+                  buildDefaultDragHandles: false,
+                  onReorder: (oldIndex, newIndex) {
+                    if (newIndex > oldIndex) newIndex--;
+                    final list = List<ChapterModel>.from(chapters);
+                    final item = list.removeAt(oldIndex);
+                    list.insert(newIndex, item);
+                    context.read<CourseContentCubit>().reorderChapters(list);
+                  },
+                  itemBuilder: (context, index) {
+                    final chapter = chapters[index];
+                    return _PremiumChapterCard(
+                      key: ValueKey(chapter.id),
+                      index: index,
+                      chapter: chapter,
+                      onEditChapter: () => _showChapterForm(chapter: chapter),
+                      onDeleteChapter: () =>
+                          _confirmDelete(context, chapter.title, () {
+                            context.read<CourseContentCubit>().deleteChapter(
+                              chapter.id,
+                            );
+                          }),
+                      onAddLesson: () => _showLessonForm(chapterId: chapter.id),
+                      onEditLesson: (lesson) => _showLessonForm(
+                        chapterId: chapter.id,
+                        lesson: lesson,
+                      ),
+                      onDeleteLesson: (lessonTitle, lessonId) =>
+                          _confirmDelete(context, lessonTitle, () {
+                            context.read<CourseContentCubit>().deleteLesson(
+                              chapter.id,
+                              lessonId,
+                            );
+                          }),
+                    );
+                  },
                 );
-              },
-            ),
+        },
+      ),
     );
   }
 
@@ -483,12 +551,12 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
 // ─── Premium Chapter Card ──────────────────────────────────────────────────────
 class _PremiumChapterCard extends StatelessWidget {
   final int index;
-  final Map<String, dynamic> chapter;
+  final ChapterModel chapter;
   final VoidCallback onEditChapter;
   final VoidCallback onDeleteChapter;
   final VoidCallback onAddLesson;
-  final Function(Map<String, dynamic>) onEditLesson;
-  final Function(String) onDeleteLesson;
+  final Function(LessonModel) onEditLesson;
+  final Function(String, String) onDeleteLesson;
 
   const _PremiumChapterCard({
     required super.key,
@@ -503,7 +571,7 @@ class _PremiumChapterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = chapter['lessons'] as List;
+    final lessons = chapter.lessons;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
@@ -570,7 +638,7 @@ class _PremiumChapterCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        chapter['title'],
+                        chapter.title,
                         style: const TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 17,
@@ -585,7 +653,7 @@ class _PremiumChapterCard extends StatelessWidget {
                             AppColors.textSecondary,
                             AppColors.background,
                           ),
-                          if (chapter['isLocked']) ...[
+                          if (chapter.isLocked) ...[
                             const SizedBox(width: 8),
                             _buildBadge(
                               'مغلق',
@@ -593,7 +661,7 @@ class _PremiumChapterCard extends StatelessWidget {
                               AppColors.warning.withValues(alpha: 0.1),
                             ),
                           ],
-                          if (chapter['isHidden']) ...[
+                          if (chapter.isHidden) ...[
                             const SizedBox(width: 8),
                             _buildBadge(
                               'مخفي',
@@ -640,7 +708,7 @@ class _PremiumChapterCard extends StatelessWidget {
                 index: i,
                 isLast: i == lessons.length - 1,
                 onEdit: () => onEditLesson(lessons[i]),
-                onDelete: () => onDeleteLesson(lessons[i]['title']),
+                onDelete: () => onDeleteLesson(lessons[i].title, lessons[i].id),
               ),
             ),
 
@@ -771,7 +839,7 @@ class _PremiumChapterCard extends StatelessWidget {
 
 // ─── Premium Lesson Row ────────────────────────────────────────────────────────
 class _PremiumLessonRow extends StatefulWidget {
-  final Map<String, dynamic> lesson;
+  final LessonModel lesson;
   final int index;
   final bool isLast;
   final VoidCallback onEdit;
@@ -794,9 +862,9 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
 
   @override
   Widget build(BuildContext context) {
-    final hasPdf = widget.lesson['hasPdf'] == true;
-    final hasQuiz = widget.lesson['quizId'] != null;
-    final isLocked = widget.lesson['isLocked'] == true;
+    final hasPdf = widget.lesson.pdfAttachments.isNotEmpty;
+    final hasQuiz = widget.lesson.quizId != null;
+    final isLocked = widget.lesson.isLocked;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -859,7 +927,7 @@ class _PremiumLessonRowState extends State<_PremiumLessonRow> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.lesson['title'],
+                      widget.lesson.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,

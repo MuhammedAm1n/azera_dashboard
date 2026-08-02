@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import '../../../core/models/course_model.dart';
 
 class CourseRepository {
@@ -27,4 +29,10 @@ class CourseRepository {
       _col.doc(id).update(data);
 
   Future<void> delete(String id) => _col.doc(id).delete();
+
+  Future<String> uploadImage(String folder, String name, Uint8List bytes) async {
+    final ref = FirebaseStorage.instance.ref('$folder/${DateTime.now().millisecondsSinceEpoch}_$name.jpg');
+    await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
+    return await ref.getDownloadURL();
+  }
 }

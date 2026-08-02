@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/models/university_model.dart';
@@ -21,6 +22,8 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
   void _showUniversityForm({UniversityModel? university}) {
     final nameController = TextEditingController(text: university?.name ?? '');
 
+    Uint8List? selectedImage;
+
     showDialog(
       context: context,
       builder: (dialogContext) => ModernDialog(
@@ -35,12 +38,13 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
               UniversityModel(
                 id: '',
                 name: name,
-                logoUrl: 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(name)}&background=random',
+                logoUrl: 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(name)}&background=random', // Placeholder if no image provided
                 courseCount: 0,
               ),
+              imageBytes: selectedImage,
             );
           } else {
-            cubit.update(university.id, {'name': name});
+            cubit.update(university.id, {'name': name}, imageBytes: selectedImage);
           }
           Navigator.pop(dialogContext);
         },
@@ -53,10 +57,17 @@ class _UniversitiesScreenState extends State<UniversitiesScreen> {
             isRequired: true,
           ),
           const SizedBox(height: 16),
-          const FileUploadWidget(
+          FileUploadWidget(
             label: 'شعار الجامعة (Logo)',
             hint: 'قم برفع صورة الشعار',
             icon: Icons.image_rounded,
+            onFilesPicked: (files) {
+              if (files.isNotEmpty) {
+                selectedImage = files.first.bytes;
+              } else {
+                selectedImage = null;
+              }
+            },
           ),
         ],
       ),

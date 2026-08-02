@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../../core/data/mock_store.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/models/quiz_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
+import '../cubit/quiz_cubit.dart';
+import '../cubit/quiz_state.dart';
 import 'quiz_questions_screen.dart';
 
 class QuizzesScreen extends StatefulWidget {
@@ -13,22 +16,13 @@ class QuizzesScreen extends StatefulWidget {
 }
 
 class _QuizzesScreenState extends State<QuizzesScreen> {
-  // Delegate to MockStore so CourseContentScreen always sees the latest list.
-  List<Map<String, dynamic>> get _quizzes => MockStore.quizzes;
-  List<Map<String, String>> get _availableLessons => MockStore.lessons;
-
-  void _showQuizForm({bool isEdit = false, Map<String, dynamic>? quiz}) {
+  void _showQuizForm({bool isEdit = false, QuizModel? quiz}) {
     final titleController = TextEditingController(
-      text: isEdit && quiz != null ? quiz['title'] : '',
+      text: isEdit && quiz != null ? quiz.title : '',
     );
     final durationController = TextEditingController(
-      text: isEdit && quiz != null ? '${quiz['duration']}' : '',
+      text: isEdit && quiz != null ? '${quiz.duration}' : '',
     );
-
-    // Lesson selector state — pre-fill when editing
-    String? selectedLessonId = isEdit && quiz != null
-        ? quiz['lessonId'] as String?
-        : null;
 
     showDialog(
       context: context,
@@ -36,44 +30,29 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         builder: (context, setDialogState) => ModernDialog(
           title: isEdit ? 'تعديل الاختبار' : 'إضافة اختبار جديد',
           onSave: () {
-            final lesson = _availableLessons.firstWhere(
-              (l) => l['id'] == selectedLessonId,
-              orElse: () => const {'id': '', 'title': '', 'course': ''},
-            );
+            final title = titleController.text.trim();
+            final duration = int.tryParse(durationController.text.trim()) ?? 15;
+            
+            if (title.isEmpty) return;
+            
+            final cubit = context.read<QuizCubit>();
 
             if (!isEdit) {
-              setState(() {
-                MockStore.quizzes.insert(0, {
-                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                  'title': titleController.text.trim().isEmpty
-                      ? 'اختبار جديد'
-                      : titleController.text.trim(),
-                  'duration':
-                      int.tryParse(durationController.text.trim()) ?? 15,
-                  'questionsCount': 0,
-                  'lessonId': selectedLessonId ?? '',
-                  'lesson': lesson['title'] ?? '',
-                  'course': lesson['course'] ?? '',
-                  'color': AppColors.statTeal,
-                });
-              });
+              cubit.addQuiz(QuizModel(
+                id: '',
+                title: title,
+                duration: duration,
+                questionsCount: 0,
+              ));
             } else if (quiz != null) {
-              setState(() {
-                quiz['title'] = titleController.text.trim().isEmpty
-                    ? quiz['title']
-                    : titleController.text.trim();
-                quiz['duration'] =
-                    int.tryParse(durationController.text.trim()) ??
-                    quiz['duration'];
-                quiz['lessonId'] = selectedLessonId ?? quiz['lessonId'];
-                quiz['lesson'] = lesson['title'] ?? quiz['lesson'];
-                quiz['course'] = lesson['course'] ?? quiz['course'];
+              cubit.updateQuiz(quiz.id, {
+                'title': title,
+                'duration': duration,
               });
             }
             Navigator.pop(context);
           },
           children: [
-            // Quiz title
             CustomTextField(
               controller: titleController,
               label: 'عنوان الاختبار',
@@ -82,44 +61,12 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               isRequired: true,
             ),
             const SizedBox(height: 16),
-
-            // Duration
             CustomTextField(
               controller: durationController,
               label: 'مدة الاختبار (بالدقائق)',
               hint: '15',
               prefixIcon: Icons.timer_outlined,
               keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 16),
-
-            // Lesson selector — sets lessonId properly so QuizModel.lessonId is valid
-            DropdownButtonFormField<String>(
-              decoration: InputDecoration(
-                labelText: 'الدرس المرتبط',
-                hintText: 'اختر الدرس الذي ينتمي إليه الاختبار',
-                filled: true,
-                fillColor: AppColors.background,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                prefixIcon: const Icon(
-                  Icons.play_lesson_outlined,
-                  color: AppColors.textSecondary,
-                  size: 20,
-                ),
-              ),
-              initialValue: selectedLessonId,
-              items: _availableLessons
-                  .map(
-                    (l) => DropdownMenuItem(
-                      value: l['id'],
-                      child: Text('${l['title']} — ${l['course']}'),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) => setDialogState(() => selectedLessonId = v),
             ),
           ],
         ),
@@ -148,7 +95,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              setState(() => MockStore.quizzes.removeWhere((q) => q['id'] == id));
+              context.read<QuizCubit>().deleteQuiz(id);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
@@ -163,95 +110,121 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // ── Header ───────────────────────────────────────────────────────────
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
+    return BlocBuilder<QuizCubit, QuizState>(
+      builder: (context, state) {
+        final quizzes = state is QuizLoaded
+            ? state.quizzes
+            : state is QuizActionInProgress
+                ? state.quizzes
+                : <QuizModel>[];
+
+        final isLoading = state is QuizLoading;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  'الاختبارات',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'الاختبارات',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'إدارة الاختبارات والأسئلة الخاصة بها',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 6),
-                Text(
-                  'إدارة الاختبارات المرتبطة بدروس الكورسات',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
+                ElevatedButton.icon(
+                  onPressed: () => _showQuizForm(),
+                  icon: const Icon(Icons.add_circle_outline, size: 18),
+                  label: const Text(
+                    'اختبار جديد',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ],
             ),
-            ElevatedButton.icon(
-              onPressed: () => _showQuizForm(),
-              icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text(
-                'اختبار جديد',
-                style: TextStyle(fontWeight: FontWeight.bold),
+            const SizedBox(height: 28),
+            
+            if (state is QuizError)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(state.message, style: const TextStyle(color: AppColors.danger)),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 22,
-                  vertical: 14,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 28),
 
-        // ── Quiz Grid ────────────────────────────────────────────────────────
-        GridView.builder(
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 360,
-            mainAxisExtent: 210,
-            crossAxisSpacing: 20,
-            mainAxisSpacing: 20,
-          ),
-          itemCount: _quizzes.length,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
-            final q = _quizzes[index];
-            return _QuizCard(
-              quiz: q,
-              onEdit: () => _showQuizForm(isEdit: true, quiz: q),
-              onDelete: () => _confirmDelete(q['id'], q['title']),
-              onManageQuestions: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => QuizQuestionsScreen(quizTitle: q['title']),
+            if (isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (quizzes.isEmpty)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32.0),
+                  child: Text('لا توجد اختبارات. قم بإضافة اختبار جديد.',
+                      style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
                 ),
+              )
+            else
+              GridView.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 360,
+                  mainAxisExtent: 210,
+                  crossAxisSpacing: 20,
+                  mainAxisSpacing: 20,
+                ),
+                itemCount: quizzes.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final q = quizzes[index];
+                  return _QuizCard(
+                    quiz: q,
+                    onEdit: () => _showQuizForm(isEdit: true, quiz: q),
+                    onDelete: () => _confirmDelete(q.id, q.title),
+                    onManageQuestions: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => QuizQuestionsScreen(quizId: q.id, quizTitle: q.title),
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
 
-// ── Quiz Card ─────────────────────────────────────────────────────────────────
 class _QuizCard extends StatefulWidget {
-  final Map<String, dynamic> quiz;
+  final QuizModel quiz;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onManageQuestions;
@@ -273,13 +246,11 @@ class _QuizCardState extends State<_QuizCard> {
   @override
   Widget build(BuildContext context) {
     final q = widget.quiz;
-    final color = q['color'] as Color;
+    const color = AppColors.statTeal;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      // No outer GestureDetector — the "الأسئلة" button is the single clear CTA.
-      // This removes the ambiguous "click anywhere on card" vs "click the button" conflict.
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
@@ -304,7 +275,6 @@ class _QuizCardState extends State<_QuizCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Top: icon + edit/delete ──
               Row(
                 children: [
                   Container(
@@ -320,7 +290,7 @@ class _QuizCardState extends State<_QuizCard> {
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.quiz_rounded, color: color, size: 22),
+                    child: const Icon(Icons.quiz_rounded, color: color, size: 22),
                   ),
                   const Spacer(),
                   _iconAction(
@@ -339,10 +309,8 @@ class _QuizCardState extends State<_QuizCard> {
                 ],
               ),
               const SizedBox(height: 14),
-
-              // ── Title ──
               Text(
-                q['title'],
+                q.title,
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
@@ -351,49 +319,21 @@ class _QuizCardState extends State<_QuizCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 6),
-
-              // ── Linked lesson ──
-              Row(
-                children: [
-                  const Icon(
-                    Icons.play_lesson_outlined,
-                    size: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      q['lesson'] as String? ?? '—',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-
               const Spacer(),
-
-              // ── Meta chips + manage button ──
               Row(
                 children: [
                   _chip(
-                    '${q['questionsCount']} سؤال',
+                    '${q.questionsCount} سؤال',
                     Icons.help_outline_rounded,
                     color,
                   ),
                   const SizedBox(width: 8),
                   _chip(
-                    '${q['duration']} دقيقة',
+                    '${q.duration} دقيقة',
                     Icons.timer_outlined,
                     AppColors.statOrange,
                   ),
                   const Spacer(),
-                  // Single clear CTA — no duplicate GestureDetector on parent
                   GestureDetector(
                     onTap: widget.onManageQuestions,
                     child: Container(
@@ -408,10 +348,10 @@ class _QuizCardState extends State<_QuizCard> {
                           color: color.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: Row(
+                      child: const Row(
                         children: [
                           Icon(Icons.list_alt_rounded, size: 14, color: color),
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6),
                           Text(
                             'الأسئلة',
                             style: TextStyle(

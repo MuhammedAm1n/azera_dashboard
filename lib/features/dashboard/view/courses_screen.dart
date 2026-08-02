@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/models/course_model.dart';
@@ -10,6 +11,8 @@ import '../cubit/course_cubit.dart';
 import '../cubit/course_state.dart';
 import '../cubit/university_cubit.dart';
 import '../cubit/university_state.dart';
+import '../cubit/course_content_cubit.dart';
+import '../repository/course_content_repository.dart';
 import 'course_content_screen.dart';
 import 'course_students_screen.dart';
 
@@ -43,6 +46,8 @@ class _CoursesScreenState extends State<CoursesScreen> {
     final priceController = TextEditingController(text: course?.price.replaceAll(' ر.س', '') ?? '');
     final salePriceController = TextEditingController(text: course?.salePrice?.replaceAll(' ر.س', '') ?? '');
 
+    Uint8List? selectedImage;
+
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -73,7 +78,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 price: price,
                 salePrice: salePrice,
                 thumbnailUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=80',
-              ));
+              ), imageBytes: selectedImage);
             } else {
               cubit.update(course.id, {
                 'title': title,
@@ -84,7 +89,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 'price': price,
                 'salePrice': salePrice,
                 'isLocked': isLocked,
-              });
+              }, imageBytes: selectedImage);
             }
             Navigator.pop(dialogContext);
           },
@@ -121,7 +126,18 @@ class _CoursesScreenState extends State<CoursesScreen> {
               Expanded(child: CustomTextField(controller: salePriceController, label: 'السعر بعد الخصم', hint: 'مثال: 150', prefixIcon: Icons.local_offer_rounded, keyboardType: TextInputType.number)),
             ]),
             const SizedBox(height: 16),
-            const FileUploadWidget(label: 'صورة مصغرة للكورس (Thumbnail)', hint: 'قم برفع صورة تعبر عن الكورس', icon: Icons.image_outlined),
+            FileUploadWidget(
+              label: 'صورة مصغرة للكورس (Thumbnail)',
+              hint: 'قم برفع صورة تعبر عن الكورس',
+              icon: Icons.image_outlined,
+              onFilesPicked: (files) {
+                if (files.isNotEmpty) {
+                  selectedImage = files.first.bytes;
+                } else {
+                  selectedImage = null;
+                }
+              },
+            ),
             const SizedBox(height: 16),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -264,7 +280,10 @@ class _CoursesScreenState extends State<CoursesScreen> {
                               course: c,
                               onEdit: () => _showCourseForm(course: c),
                               onDelete: () => _confirmDelete(c),
-                              onManageContent: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CourseContentScreen(courseTitle: c.title))),
+                              onManageContent: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BlocProvider(
+                                create: (_) => CourseContentCubit(repository: CourseContentRepository(), courseId: c.id),
+                                child: CourseContentScreen(courseId: c.id, courseTitle: c.title),
+                              ))),
                               onViewStudents: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CourseStudentsScreen(courseId: c.id, courseTitle: c.title, courseThumbnail: c.thumbnailUrl))),
                             );
                           },

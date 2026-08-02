@@ -33,6 +33,14 @@ class RequestCubit extends Cubit<RequestState> {
     }
   }
 
+  Future<void> updatePaymentStatus(String id, bool isPaid) async {
+    try {
+      await _repo.updatePaymentStatus(id, isPaid);
+    } catch (e) {
+      emit(RequestError(e.toString()));
+    }
+  }
+
   @override
   Future<void> close() {
     _sub?.cancel();

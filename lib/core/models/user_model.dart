@@ -9,7 +9,6 @@ class UserModel {
   final String universityId;
   final String universityName;
   final bool isDisabled;
-  final List<Map<String, dynamic>> courses;
 
   const UserModel({
     required this.id,
@@ -20,7 +19,6 @@ class UserModel {
     required this.universityId,
     required this.universityName,
     this.isDisabled = false,
-    this.courses = const [],
   });
 
   Map<String, dynamic> toMap() => {
@@ -57,6 +55,5 @@ class UserModel {
         universityId: universityId,
         universityName: universityName,
         isDisabled: isDisabled ?? this.isDisabled,
-        courses: courses,
       );
 }
