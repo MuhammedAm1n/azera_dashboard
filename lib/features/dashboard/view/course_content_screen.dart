@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../core/widgets/modern_dialog.dart';
 import '../../../core/widgets/file_upload_widget.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/models/content_model.dart';
@@ -114,6 +115,9 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
     bool isLocked = lesson?.isLocked ?? true;
     final cubit = context.read<CourseContentCubit>();
 
+    List<PlatformFile>? newPdfFiles;
+    PlatformFile? newThumbnail;
+
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -132,12 +136,13 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
               videoUrl: videoUrlController.text.trim(),
               quizId: selectedQuizId,
               chapterId: chapterId,
-              pdfAttachments: const [], // Update later with actual file upload
+              pdfAttachments: lesson?.pdfAttachments ?? const [], // Keep existing for now, add real upload later
+              thumbnailUrl: lesson?.thumbnailUrl,
             );
             if (lesson == null) {
-              cubit.addLesson(chapterId, newLesson);
+              cubit.addLesson(chapterId, newLesson, newPdfFiles: newPdfFiles, newThumbnail: newThumbnail);
             } else {
-              cubit.updateLesson(chapterId, newLesson);
+              cubit.updateLesson(chapterId, newLesson, newPdfFiles: newPdfFiles, newThumbnail: newThumbnail);
             }
             Navigator.pop(context);
           },
@@ -154,33 +159,9 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             // Section: Video
             _sectionLabel('المحتوى والتفاصيل', Icons.videocam_rounded),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              decoration: InputDecoration(
-                labelText: 'نوع الدرس',
-                filled: true,
-                fillColor: AppColors.background,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                prefixIcon: const Icon(
-                  Icons.category_rounded,
-                  color: AppColors.textSecondary,
-                  size: 20,
-                ),
-              ),
-              initialValue: type,
-              items: const [
-                DropdownMenuItem(value: 'video', child: Text('فيديو')),
-                DropdownMenuItem(value: 'quiz', child: Text('اختبار')),
-                DropdownMenuItem(value: 'pdf', child: Text('ملف PDF')),
-              ],
-              onChanged: (v) => setDialogState(() => type = v ?? 'video'),
-            ),
-            const SizedBox(height: 16),
             CustomTextField(
               controller: videoUrlController,
-              label: 'رابط الفيديو (إلزامي إذا كان فيديو)',
+              label: 'رابط الفيديو',
               hint: 'Vimeo / YouTube — يُستخدم للمشاهدة في التطبيق',
               prefixIcon: Icons.video_library_rounded,
             ),
@@ -189,17 +170,31 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             // Section: Attachments
             _sectionLabel('المرفقات (اختياري)', Icons.attach_file_rounded),
             const SizedBox(height: 12),
-            const FileUploadWidget(
+            FileUploadWidget(
               label: 'ملفات PDF',
               hint: 'قم برفع ملزمة أو ملخص الدرس',
               icon: Icons.picture_as_pdf_rounded,
               allowMultiple: true,
+              initialFiles: lesson?.pdfAttachments,
+              onFilesPicked: (files) {
+                newPdfFiles = files;
+              },
             ),
             const SizedBox(height: 16),
-            const FileUploadWidget(
+            FileUploadWidget(
               label: 'صورة مصغرة (Thumbnail)',
               hint: 'صورة تظهر في قائمة الدروس',
               icon: Icons.image_rounded,
+              initialFiles: (lesson?.thumbnailUrl != null && lesson!.thumbnailUrl!.isNotEmpty) 
+                  ? [lesson.thumbnailUrl!.split('/').last] // Dummy file name
+                  : null,
+              onFilesPicked: (files) {
+                if (files.isNotEmpty) {
+                  newThumbnail = files.first;
+                } else {
+                  newThumbnail = null;
+                }
+              },
             ),
             const SizedBox(height: 24),
 

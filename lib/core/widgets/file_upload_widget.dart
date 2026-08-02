@@ -10,6 +10,7 @@ class FileUploadWidget extends StatefulWidget {
   final bool isRequired;
   final FileType type;
   final List<String>? allowedExtensions;
+  final List<String>? initialFiles;
   final Function(List<PlatformFile>)? onFilesPicked;
 
   const FileUploadWidget({
@@ -21,6 +22,7 @@ class FileUploadWidget extends StatefulWidget {
     this.isRequired = false,
     this.type = FileType.any,
     this.allowedExtensions,
+    this.initialFiles,
     this.onFilesPicked,
   });
 
@@ -95,7 +97,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
                   width: _isHovering ? 2.0 : 1.5,
                 ),
               ),
-              child: _selectedFiles.isEmpty
+              child: (_selectedFiles.isEmpty && (widget.initialFiles == null || widget.initialFiles!.isEmpty))
                   ? _buildEmptyState()
                   : _buildSelectedFilesState(),
             ),
@@ -188,6 +190,29 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
           ],
         ),
         const SizedBox(height: 12),
+        if (widget.initialFiles != null && _selectedFiles.isEmpty)
+          ...widget.initialFiles!.map((url) => Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Row(
+                  children: [
+                    const Icon(Icons.insert_drive_file_rounded, size: 18, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _getFriendlyName(url),
+                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'مرفق سابقاً',
+                      style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              )),
         ..._selectedFiles.map((file) => Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Row(
@@ -220,5 +245,20 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
     var i = (bytes > 0) ? (bytes.toString().length - 1) ~/ 3 : 0;
     double size = bytes / (1024 * i == 0 ? 1 : 1024 * i);
     return '${size.toStringAsFixed(decimals)} ${suffixes[i]}';
+  }
+
+  String _getFriendlyName(String url) {
+    if (!url.startsWith('http')) return url;
+    try {
+      final uri = Uri.parse(url);
+      final decoded = Uri.decodeComponent(uri.pathSegments.last);
+      final fileName = decoded.split('/').last;
+      if (fileName.contains('_')) {
+        return fileName.substring(fileName.indexOf('_') + 1);
+      }
+      return fileName;
+    } catch (_) {
+      return url.split('/').last;
+    }
   }
 }

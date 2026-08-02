@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:file_picker/file_picker.dart';
 import '../../../core/models/content_model.dart';
 import '../repository/course_content_repository.dart';
 import 'course_content_state.dart';
@@ -8,9 +9,9 @@ class CourseContentCubit extends Cubit<CourseContentState> {
   CourseContentCubit({
     required CourseContentRepository repository,
     required String courseId,
-  })  : _repo = repository,
-        _courseId = courseId,
-        super(const CourseContentInitial()) {
+  }) : _repo = repository,
+       _courseId = courseId,
+       super(const CourseContentInitial()) {
     _subscribe();
   }
 
@@ -21,13 +22,10 @@ class CourseContentCubit extends Cubit<CourseContentState> {
 
   void _subscribe() {
     emit(const CourseContentLoading());
-    _sub = _repo.watchChapters(_courseId).listen(
-      (chapters) {
-        _current = chapters;
-        emit(CourseContentLoaded(chapters));
-      },
-      onError: (e) => emit(CourseContentError(e.toString())),
-    );
+    _sub = _repo.watchChapters(_courseId).listen((chapters) {
+      _current = chapters;
+      emit(CourseContentLoaded(chapters));
+    }, onError: (e) => emit(CourseContentError(e.toString())));
   }
 
   Future<void> addChapter(ChapterModel chapter) async {
@@ -39,7 +37,10 @@ class CourseContentCubit extends Cubit<CourseContentState> {
     }
   }
 
-  Future<void> updateChapter(String chapterId, Map<String, dynamic> data) async {
+  Future<void> updateChapter(
+    String chapterId,
+    Map<String, dynamic> data,
+  ) async {
     emit(CourseContentActionInProgress(_current));
     try {
       await _repo.updateChapter(_courseId, chapterId, data);
@@ -66,22 +67,81 @@ class CourseContentCubit extends Cubit<CourseContentState> {
     }
   }
 
-  Future<void> addLesson(String chapterId, LessonModel lesson) async {
+  Future<void> addLesson(
+    String chapterId,
+    LessonModel lesson, {
+    List<PlatformFile>? newPdfFiles,
+    PlatformFile? newThumbnail,
+  }) async {
     emit(CourseContentActionInProgress(_current));
     try {
-      await _repo.addLesson(_courseId, chapterId, lesson);
+      final updatedLesson = await _processFiles(
+        lesson,
+        newPdfFiles,
+        newThumbnail,
+      );
+      await _repo.addLesson(_courseId, chapterId, updatedLesson);
     } catch (e) {
       emit(CourseContentError(e.toString()));
     }
   }
 
-  Future<void> updateLesson(String chapterId, LessonModel lesson) async {
+  Future<void> updateLesson(
+    String chapterId,
+    LessonModel lesson, {
+    List<PlatformFile>? newPdfFiles,
+    PlatformFile? newThumbnail,
+  }) async {
     emit(CourseContentActionInProgress(_current));
     try {
-      await _repo.updateLesson(_courseId, chapterId, lesson);
+      final updatedLesson = await _processFiles(
+        lesson,
+        newPdfFiles,
+        newThumbnail,
+      );
+      await _repo.updateLesson(_courseId, chapterId, updatedLesson);
     } catch (e) {
       emit(CourseContentError(e.toString()));
     }
+  }
+
+  Future<LessonModel> _processFiles(
+    LessonModel lesson,
+    List<PlatformFile>? newPdfFiles,
+    PlatformFile? newThumbnail,
+  ) async {
+    List<String> pdfAttachments = List.from(lesson.pdfAttachments);
+    String? thumbnailUrl = lesson.thumbnailUrl;
+
+    if (newPdfFiles != null && newPdfFiles.isNotEmpty) {
+      for (var file in newPdfFiles) {
+        if (file.bytes != null) {
+          final url = await _repo.uploadFile(
+            'courses/$_courseId/lessons/${lesson.id}/pdfs',
+            file.name.split('.').first,
+            file.bytes!,
+            file.extension ?? 'pdf',
+            'application/pdf',
+          );
+          pdfAttachments.add(url);
+        }
+      }
+    }
+
+    if (newThumbnail != null && newThumbnail.bytes != null) {
+      thumbnailUrl = await _repo.uploadFile(
+        'courses/$_courseId/lessons/${lesson.id}/thumbnails',
+        newThumbnail.name.split('.').first,
+        newThumbnail.bytes!,
+        newThumbnail.extension ?? 'jpg',
+        'image/${newThumbnail.extension ?? 'jpeg'}',
+      );
+    }
+
+    return lesson.copyWith(
+      pdfAttachments: pdfAttachments,
+      thumbnailUrl: thumbnailUrl,
+    );
   }
 
   Future<void> deleteLesson(String chapterId, String lessonId) async {

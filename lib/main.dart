@@ -33,9 +33,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => AuthCubit(repository: AuthRepository()),
-        ),
+        BlocProvider(create: (_) => AuthCubit(repository: AuthRepository())),
         BlocProvider(
           create: (_) => UniversityCubit(repository: UniversityRepository()),
         ),
@@ -51,9 +49,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (_) => DashboardCubit(repository: DashboardRepository()),
         ),
-        BlocProvider(
-          create: (_) => QuizCubit(repository: QuizRepository()),
-        ),
+        BlocProvider(create: (_) => QuizCubit(repository: QuizRepository())),
       ],
       child: MaterialApp(
         title: 'AzEra Dashboard',
@@ -78,14 +74,21 @@ class MyApp extends StatelessWidget {
             ),
           ),
           switchTheme: SwitchThemeData(
-            thumbColor: WidgetStateProperty.resolveWith((s) =>
-                s.contains(WidgetState.selected) ? AppColors.primary : Colors.white),
-            trackColor: WidgetStateProperty.resolveWith((s) =>
-                s.contains(WidgetState.selected)
-                    ? AppColors.primary.withValues(alpha: 0.4)
-                    : AppColors.border),
+            thumbColor: WidgetStateProperty.resolveWith(
+              (s) => s.contains(WidgetState.selected)
+                  ? AppColors.primary
+                  : Colors.white,
+            ),
+            trackColor: WidgetStateProperty.resolveWith(
+              (s) => s.contains(WidgetState.selected)
+                  ? AppColors.primary.withValues(alpha: 0.4)
+                  : AppColors.border,
+            ),
           ),
-          dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
+          dividerTheme: const DividerThemeData(
+            color: AppColors.border,
+            space: 1,
+          ),
         ),
         builder: (context, child) {
           return Directionality(

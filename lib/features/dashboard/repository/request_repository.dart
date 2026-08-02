@@ -45,8 +45,31 @@ class RequestRepository {
     }
   }
 
-  Future<void> updateStatus(String id, RequestStatus status) =>
-      _col.doc(id).update({'status': status.name});
+  Future<void> updateStatus(String id, RequestStatus status) async {
+    final reqDoc = await _col.doc(id).get();
+    if (!reqDoc.exists) return;
+    
+    final data = reqDoc.data()!;
+    final oldStatus = data['status'] as String?;
+    final courseId = data['courseId'] as String?;
+    
+    final batch = _db.batch();
+    batch.update(_col.doc(id), {'status': status.name});
+    
+    if (courseId != null && courseId.isNotEmpty) {
+      if (status.name == 'approved' && oldStatus != 'approved') {
+        batch.update(_db.collection('courses').doc(courseId), {
+          'enrolledCount': FieldValue.increment(1),
+        });
+      } else if (oldStatus == 'approved' && status.name != 'approved') {
+        batch.update(_db.collection('courses').doc(courseId), {
+          'enrolledCount': FieldValue.increment(-1),
+        });
+      }
+    }
+    
+    await batch.commit();
+  }
 
   Future<void> updatePaymentStatus(String id, bool isPaid) =>
       _col.doc(id).update({'isPaid': isPaid});
