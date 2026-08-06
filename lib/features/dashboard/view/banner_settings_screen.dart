@@ -27,21 +27,17 @@ class BannerSettingsScreen extends StatelessWidget {
             const Text(
               'إعدادات البانر الرئيسي',
               style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
+            const SizedBox(height: 4),
+            const Text(
               'صورة البانر التي تظهر في أعلى الشاشة الرئيسية للتطبيق',
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
             // ── Error Banner ───────────────────────────────────────────────
             if (errorMsg != null)
@@ -52,14 +48,26 @@ class BannerSettingsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: AppColors.danger.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 20),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.danger,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(errorMsg, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        errorMsg,
+                        style: const TextStyle(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -73,26 +81,20 @@ class BannerSettingsScreen extends StatelessWidget {
                   children: [
                     // Current preview
                     _SectionCard(
-                      title: 'معاينة البانر الحالي',
-                      child: _BannerPreview(url: currentUrl, isUploading: isUploading),
+                      title: 'البانر الحالي',
+                      child: _BannerPreview(
+                        url: currentUrl,
+                        isUploading: isUploading,
+                      ),
                     ),
                     const SizedBox(height: 24),
 
                     // Upload new
                     _SectionCard(
-                      title: 'تغيير البانر',
+                      title: "",
                       child: _UploadSection(isUploading: isUploading),
                     ),
                     const SizedBox(height: 24),
-
-                    // Reset
-                    _SectionCard(
-                      title: 'إعادة الضبط',
-                      child: _ResetSection(
-                        hasCustomBanner: currentUrl != null,
-                        isUploading: isUploading,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -137,7 +139,13 @@ class _BannerPreview extends StatelessWidget {
                       children: [
                         CircularProgressIndicator(color: AppColors.primary),
                         SizedBox(height: 12),
-                        Text('جارٍ الرفع...', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                        Text(
+                          'جارٍ الرفع...',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   )
@@ -147,11 +155,18 @@ class _BannerPreview extends StatelessWidget {
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.image_outlined, size: 48, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.image_outlined,
+                        size: 48,
+                        color: AppColors.textMuted,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         'يُستخدم الصورة الافتراضية من التطبيق',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -176,7 +191,9 @@ class _BannerPreview extends StatelessWidget {
         const SizedBox(height: 12),
         Center(
           child: Text(
-            url != null ? 'بانر مخصص نشط ✓' : 'لا يوجد بانر مخصص — تُستخدم الصورة الافتراضية',
+            url != null
+                ? 'بانر مخصص نشط ✓'
+                : 'لا يوجد بانر مخصص — تُستخدم الصورة الافتراضية',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -226,12 +243,6 @@ class _UploadSectionState extends State<_UploadSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'يُنصح باستخدام صورة بأبعاد عريضة (مثل 1200×400 بكسل) وبجودة عالية.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
-        ),
-        const SizedBox(height: 16),
-
         // Dropzone
         MouseRegion(
           onEnter: (_) => setState(() => _isHovering = true),
@@ -274,7 +285,7 @@ class _UploadSectionState extends State<_UploadSection> {
           ),
           const SizedBox(height: 8),
           Text(
-            'معاينة محلية — الصورة لم تُرفع بعد',
+            'الصورة لم تُرفع بعد',
             style: TextStyle(fontSize: 11, color: AppColors.textMuted),
           ),
         ],
@@ -300,7 +311,10 @@ class _UploadSectionState extends State<_UploadSection> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.cloud_upload_rounded, size: 20),
             label: Text(
@@ -313,7 +327,9 @@ class _UploadSectionState extends State<_UploadSection> {
               disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
               disabledForegroundColor: Colors.white70,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               elevation: 0,
             ),
           ),
@@ -332,35 +348,19 @@ class _DropzoneHint extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(Icons.image_rounded, size: 28, color: AppColors.primary),
-        ),
+        Icon(Icons.cloud_upload_outlined, size: 40, color: AppColors.primary),
         const SizedBox(height: 12),
-        RichText(
-          textAlign: TextAlign.center,
-          text: TextSpan(
-            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, fontFamily: 'Cairo'),
-            children: [
-              const TextSpan(text: 'اسحب وأفلت الصورة هنا أو '),
-              TextSpan(
-                text: 'اضغط للاختيار',
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ],
+        const Text(
+          'اضغط لاختيار صورة',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         const Text(
-          'PNG, JPG, WEBP — يُفضل أبعاد 1200×400',
+          'PNG, JPG, WEBP — يُفضل 1200×400',
           style: TextStyle(color: AppColors.textMuted, fontSize: 12),
         ),
       ],
@@ -384,7 +384,11 @@ class _SelectedFile extends StatelessWidget {
             color: AppColors.statGreen.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.check_circle_rounded, color: AppColors.statGreen, size: 24),
+          child: const Icon(
+            Icons.check_circle_rounded,
+            color: AppColors.statGreen,
+            size: 24,
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -392,75 +396,26 @@ class _SelectedFile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textPrimary)),
+              Text(
+                name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text('$kb KB — جاهزة للرفع', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              Text(
+                '$kb KB — جاهزة للرفع',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-// ─── Reset Section ────────────────────────────────────────────────────────────
-class _ResetSection extends StatelessWidget {
-  final bool hasCustomBanner;
-  final bool isUploading;
-
-  const _ResetSection({required this.hasCustomBanner, required this.isUploading});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'حذف البانر المخصص والعودة إلى الصورة الافتراضية المدمجة في التطبيق.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
-        ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          onPressed: (hasCustomBanner && !isUploading)
-              ? () => _confirmReset(context)
-              : null,
-          icon: const Icon(Icons.restore_rounded, size: 18),
-          label: const Text('إعادة الضبط للصورة الافتراضية', style: TextStyle(fontWeight: FontWeight.bold)),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.danger,
-            side: const BorderSide(color: AppColors.danger),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _confirmReset(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('تأكيد إعادة الضبط', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('سيتم حذف البانر المخصص وسيظهر البانر الافتراضي في التطبيق.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<BannerCubit>().resetBanner();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            child: const Text('إعادة الضبط'),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -476,18 +431,11 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,13 +444,11 @@ class _SectionCard extends StatelessWidget {
             title,
             style: const TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 4),
-          Container(height: 2, width: 40, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           child,
         ],
       ),
