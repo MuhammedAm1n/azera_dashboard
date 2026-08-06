@@ -28,6 +28,7 @@ class _SidebarState extends State<Sidebar> {
       label: 'طلبات الاشتراك',
     ),
     _SidebarItem(icon: Icons.quiz_rounded, label: 'الاختبارات'),
+    _SidebarItem(icon: Icons.settings_rounded, label: 'الإعدادات'),
   ];
 
   @override

@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import '../widgets/stat_card.dart';
+import 'package:shimmer/shimmer.dart';
 
 class DashboardScreen extends StatelessWidget {
   final void Function(int index) onNavigate;
@@ -21,6 +22,7 @@ class DashboardScreen extends StatelessWidget {
             children: [
               // ── Welcome Banner ──────────────────────────────────────────
               _WelcomeBanner(
+                isLoading: state is DashboardLoading,
                 pendingCount: state is DashboardLoaded ? state.pendingRequests : 0,
                 onViewRequests: () => onNavigate(4),
               ),
@@ -54,6 +56,7 @@ class _StatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = state is DashboardLoading || state is DashboardInitial;
     final loaded = state is DashboardLoaded ? state as DashboardLoaded : null;
 
     return LayoutBuilder(
@@ -68,36 +71,38 @@ class _StatsGrid extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           childAspectRatio: 2.0,
-          children: [
-            StatCard(
-              title: 'الجامعات',
-              value: loaded != null ? '${loaded.universities}' : '—',
-              icon: Icons.account_balance_rounded,
-              iconColor: AppColors.statPurple,
-              onTap: () => onNavigate(1),
-            ),
-            StatCard(
-              title: 'الكورسات',
-              value: loaded != null ? '${loaded.courses}' : '—',
-              icon: Icons.menu_book_rounded,
-              iconColor: AppColors.statBlue,
-              onTap: () => onNavigate(2),
-            ),
-            StatCard(
-              title: 'الطلاب',
-              value: loaded != null ? '${loaded.students}' : '—',
-              icon: Icons.people_alt_rounded,
-              iconColor: AppColors.statGreen,
-              onTap: () => onNavigate(3),
-            ),
-            StatCard(
-              title: 'طلبات الانضمام',
-              value: loaded != null ? '${loaded.pendingRequests}' : '—',
-              icon: Icons.inbox_rounded,
-              iconColor: AppColors.statOrange,
-              onTap: () => onNavigate(4),
-            ),
-          ],
+          children: isLoading
+              ? List.generate(4, (index) => const _StatCardSkeleton())
+              : [
+                  StatCard(
+                    title: 'الجامعات',
+                    value: '${loaded!.universities}',
+                    icon: Icons.account_balance_rounded,
+                    iconColor: AppColors.statPurple,
+                    onTap: () => onNavigate(1),
+                  ),
+                  StatCard(
+                    title: 'الكورسات',
+                    value: '${loaded.courses}',
+                    icon: Icons.menu_book_rounded,
+                    iconColor: AppColors.statBlue,
+                    onTap: () => onNavigate(2),
+                  ),
+                  StatCard(
+                    title: 'الطلاب',
+                    value: '${loaded.students}',
+                    icon: Icons.people_alt_rounded,
+                    iconColor: AppColors.statGreen,
+                    onTap: () => onNavigate(3),
+                  ),
+                  StatCard(
+                    title: 'طلبات الانضمام',
+                    value: '${loaded.pendingRequests}',
+                    icon: Icons.inbox_rounded,
+                    iconColor: AppColors.statOrange,
+                    onTap: () => onNavigate(4),
+                  ),
+                ],
         );
       },
     );
@@ -107,12 +112,27 @@ class _StatsGrid extends StatelessWidget {
 // ── Welcome Banner ─────────────────────────────────────────────────────────────
 class _WelcomeBanner extends StatelessWidget {
   final int pendingCount;
+  final bool isLoading;
   final VoidCallback onViewRequests;
 
-  const _WelcomeBanner({required this.pendingCount, required this.onViewRequests});
+  const _WelcomeBanner({required this.pendingCount, required this.isLoading, required this.onViewRequests});
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return Shimmer.fromColors(
+        baseColor: Colors.grey[200]!,
+        highlightColor: Colors.grey[50]!,
+        child: Container(
+          height: 160,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
@@ -202,7 +222,7 @@ class _RecentRequestsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (isLoading)
-            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+            ...List.generate(3, (_) => const _RequestRowSkeleton())
           else if (requests.isEmpty)
             const Padding(
               padding: EdgeInsets.all(32),
@@ -295,6 +315,75 @@ class _RequestRowState extends State<_RequestRow> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Skeletons ──────────────────────────────────────────────────────────────────
+class _StatCardSkeleton extends StatelessWidget {
+  const _StatCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[200]!,
+      highlightColor: Colors.grey[50]!,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+    );
+  }
+}
+
+class _RequestRowSkeleton extends StatelessWidget {
+  const _RequestRowSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[200]!,
+      highlightColor: Colors.grey[50]!,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(radius: 18, backgroundColor: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(height: 14, width: 120, color: Colors.white),
+                  const SizedBox(height: 6),
+                  Container(height: 12, width: 80, color: Colors.white),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  height: 18,
+                  width: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(height: 10, width: 40, color: Colors.white),
+              ],
+            ),
+          ],
         ),
       ),
     );

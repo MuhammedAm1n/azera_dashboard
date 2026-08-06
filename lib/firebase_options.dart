@@ -9,7 +9,7 @@ class DefaultFirebaseOptions {
     appId: '1:42849417540:web:bae7d217836907b316bf11',
     messagingSenderId: '42849417540',
     projectId: 'az-era',
-    authDomain: 'az-era.firebaseapp.com',
+    authDomain: 'az-era.web.app',
     storageBucket: 'az-era.firebasestorage.app',
   );
 }

@@ -5,8 +5,8 @@ import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({required AuthRepository repository})
-      : _repo = repository,
-        super(const AuthInitial());
+    : _repo = repository,
+      super(const AuthInitial());
 
   final AuthRepository _repo;
 
@@ -16,9 +16,13 @@ class AuthCubit extends Cubit<AuthState> {
       await _repo.signIn(email, password);
       emit(const AuthSuccess());
     } on FirebaseAuthException catch (e) {
-      emit(AuthFailure(_mapError(e.code)));
-    } catch (_) {
-      emit(const AuthFailure('حدث خطأ غير متوقع. حاول مرة أخرى'));
+      if (e.code == 'channel-error') {
+        emit(AuthFailure('channel-error: ${e.message}'));
+      } else {
+        emit(AuthFailure(_mapError(e.code)));
+      }
+    } catch (e) {
+      emit(AuthFailure('حدث خطأ غير متوقع: $e'));
     }
   }
 
@@ -28,12 +32,12 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   String _mapError(String code) => switch (code) {
-        'user-not-found' => 'لا يوجد حساب بهذا البريد الإلكتروني',
-        'wrong-password' => 'كلمة المرور غير صحيحة',
-        'invalid-email' => 'صيغة البريد الإلكتروني غير صحيحة',
-        'user-disabled' => 'هذا الحساب معطل. تواصل مع الدعم',
-        'too-many-requests' => 'محاولات كثيرة جداً. حاول لاحقاً',
-        'invalid-credential' => 'بيانات الدخول غير صحيحة',
-        _ => 'خطأ في تسجيل الدخول',
-      };
+    'user-not-found' => 'لا يوجد حساب بهذا البريد الإلكتروني',
+    'wrong-password' => 'كلمة المرور غير صحيحة',
+    'invalid-email' => 'صيغة البريد الإلكتروني غير صحيحة',
+    'user-disabled' => 'هذا الحساب معطل. تواصل مع الدعم',
+    'too-many-requests' => 'محاولات كثيرة جداً. حاول لاحقاً',
+    'invalid-credential' => 'بيانات الدخول غير صحيحة',
+    _ => 'خطأ في تسجيل الدخول: $code',
+  };
 }

@@ -7,6 +7,7 @@ import 'courses_screen.dart';
 import 'students_screen.dart';
 import 'requests_screen.dart';
 import 'quizzes_screen.dart';
+import 'settings_screen.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -25,6 +26,7 @@ class _MainLayoutState extends State<MainLayout> {
     const StudentsScreen(),
     const RequestsScreen(),
     const QuizzesScreen(),
+    const SettingsScreen(),
   ];
 
   final List<String> _titles = [
@@ -34,6 +36,7 @@ class _MainLayoutState extends State<MainLayout> {
     'الطلاب',
     'طلبات الاشتراك',
     'الاختبارات',
+    'الإعدادات',
   ];
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();

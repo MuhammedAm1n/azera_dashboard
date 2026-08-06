@@ -79,13 +79,13 @@ class QuestionModel extends Equatable {
 class QuizModel extends Equatable {
   final String id;
   final String title;
-  final int duration;
+  final int durationMinutes;
   final int questionsCount;
 
   const QuizModel({
     required this.id,
     required this.title,
-    required this.duration,
+    required this.durationMinutes,
     required this.questionsCount,
   });
 
@@ -94,7 +94,7 @@ class QuizModel extends Equatable {
     return QuizModel(
       id: doc.id,
       title: data['title'] ?? '',
-      duration: data['duration'] ?? 15,
+      durationMinutes: data['durationMinutes'] ?? 15,
       questionsCount: data['questionsCount'] ?? 0,
     );
   }
@@ -102,7 +102,7 @@ class QuizModel extends Equatable {
   Map<String, dynamic> toMap() {
     return {
       'title': title,
-      'duration': duration,
+      'durationMinutes': durationMinutes,
       'questionsCount': questionsCount,
     };
   }
@@ -110,17 +110,17 @@ class QuizModel extends Equatable {
   QuizModel copyWith({
     String? id,
     String? title,
-    int? duration,
+    int? durationMinutes,
     int? questionsCount,
   }) {
     return QuizModel(
       id: id ?? this.id,
       title: title ?? this.title,
-      duration: duration ?? this.duration,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
       questionsCount: questionsCount ?? this.questionsCount,
     );
   }
 
   @override
-  List<Object?> get props => [id, title, duration, questionsCount];
+  List<Object?> get props => [id, title, durationMinutes, questionsCount];
 }

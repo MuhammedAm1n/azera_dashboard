@@ -20,8 +20,8 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
     final titleController = TextEditingController(
       text: isEdit && quiz != null ? quiz.title : '',
     );
-    final durationController = TextEditingController(
-      text: isEdit && quiz != null ? '${quiz.duration}' : '',
+    final durationMinutesController = TextEditingController(
+      text: isEdit && quiz != null ? '${quiz.durationMinutes}' : '',
     );
 
     showDialog(
@@ -31,7 +31,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
           title: isEdit ? 'تعديل الاختبار' : 'إضافة اختبار جديد',
           onSave: () {
             final title = titleController.text.trim();
-            final duration = int.tryParse(durationController.text.trim()) ?? 15;
+            final durationMinutes = int.tryParse(durationMinutesController.text.trim()) ?? 15;
             
             if (title.isEmpty) return;
             
@@ -41,13 +41,13 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               cubit.addQuiz(QuizModel(
                 id: '',
                 title: title,
-                duration: duration,
+                durationMinutes: durationMinutes,
                 questionsCount: 0,
               ));
             } else if (quiz != null) {
               cubit.updateQuiz(quiz.id, {
                 'title': title,
-                'duration': duration,
+                'durationMinutes': durationMinutes,
               });
             }
             Navigator.pop(context);
@@ -62,7 +62,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ),
             const SizedBox(height: 16),
             CustomTextField(
-              controller: durationController,
+              controller: durationMinutesController,
               label: 'مدة الاختبار (بالدقائق)',
               hint: '15',
               prefixIcon: Icons.timer_outlined,
@@ -73,7 +73,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       ),
     ).then((_) {
       titleController.dispose();
-      durationController.dispose();
+      durationMinutesController.dispose();
     });
   }
 
@@ -329,7 +329,7 @@ class _QuizCardState extends State<_QuizCard> {
                   ),
                   const SizedBox(width: 8),
                   _chip(
-                    '${q.duration} دقيقة',
+                    '${q.durationMinutes} دقيقة',
                     Icons.timer_outlined,
                     AppColors.statOrange,
                   ),

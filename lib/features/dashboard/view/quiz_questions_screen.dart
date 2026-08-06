@@ -12,26 +12,25 @@ String _optId(int i) => 'opt_${String.fromCharCode(97 + i)}';
 
 List<AnswerOption> _blankOptions() => List.generate(
   4,
-  (i) => AnswerOption(
-    id: _optId(i),
-    label: String.fromCharCode(65 + i),
-    text: '',
-  ),
+  (i) =>
+      AnswerOption(id: _optId(i), label: String.fromCharCode(65 + i), text: ''),
 );
 
 class QuizQuestionsScreen extends StatelessWidget {
   final String quizId;
   final String quizTitle;
 
-  const QuizQuestionsScreen({super.key, required this.quizId, required this.quizTitle});
+  const QuizQuestionsScreen({
+    super.key,
+    required this.quizId,
+    required this.quizTitle,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => QuizQuestionsCubit(
-        repository: QuizRepository(),
-        quizId: quizId,
-      ),
+      create: (context) =>
+          QuizQuestionsCubit(repository: QuizRepository(), quizId: quizId),
       child: _QuizQuestionsView(quizTitle: quizTitle),
     );
   }
@@ -51,6 +50,17 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
         ? List<AnswerOption>.from(question.options)
         : _blankOptions();
 
+    while (workingOptions.length < 4) {
+      final i = workingOptions.length;
+      workingOptions.add(
+        AnswerOption(
+          id: _optId(i),
+          label: String.fromCharCode(65 + i),
+          text: '',
+        ),
+      );
+    }
+
     final List<TextEditingController> optionControllers = workingOptions
         .map((o) => TextEditingController(text: o.text))
         .toList();
@@ -59,7 +69,8 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
       text: question?.text ?? '',
     );
 
-    String selectedCorrectId = question?.correctOptionId ?? workingOptions.first.id;
+    String selectedCorrectId =
+        question?.correctOptionId ?? workingOptions.first.id;
     final cubit = context.read<QuizQuestionsCubit>();
 
     showDialog(
@@ -69,26 +80,45 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
           title: question == null ? 'إضافة سؤال جديد' : 'تعديل السؤال',
           width: 620,
           onSave: () {
-            final List<AnswerOption> savedOptions = List.generate(4, (i) {
-              return AnswerOption(
-                id: workingOptions[i].id,
-                label: workingOptions[i].label,
-                text: optionControllers[i].text.trim().isEmpty
-                    ? 'خيار ${workingOptions[i].label}'
-                    : optionControllers[i].text.trim(),
-              );
-            });
+            final List<AnswerOption> savedOptions = [];
+            for (int i = 0; i < 4; i++) {
+              final text = optionControllers[i].text.trim();
+              if (text.isNotEmpty) {
+                savedOptions.add(
+                  AnswerOption(
+                    id: workingOptions[i].id,
+                    label: String.fromCharCode(65 + savedOptions.length),
+                    text: text,
+                  ),
+                );
+              }
+            }
 
-            final String text = textController.text.trim().isEmpty ? 'سؤال جديد' : textController.text.trim();
+            if (savedOptions.length < 2) {
+              ScaffoldMessenger.of(dialogContext).showSnackBar(
+                const SnackBar(content: Text('يجب إضافة خيارين على الأقل')),
+              );
+              return;
+            }
+
+            if (!savedOptions.any((o) => o.id == selectedCorrectId)) {
+              selectedCorrectId = savedOptions.first.id;
+            }
+
+            final String text = textController.text.trim().isEmpty
+                ? 'سؤال جديد'
+                : textController.text.trim();
 
             if (question == null) {
-              cubit.addQuestion(QuestionModel(
-                id: '',
-                text: text,
-                options: savedOptions,
-                correctOptionId: selectedCorrectId,
-                imageUrl: null,
-              ));
+              cubit.addQuestion(
+                QuestionModel(
+                  id: '',
+                  text: text,
+                  options: savedOptions,
+                  correctOptionId: selectedCorrectId,
+                  imageUrl: null,
+                ),
+              );
             } else {
               cubit.updateQuestion(question.id, {
                 'text': text,
@@ -115,15 +145,29 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
             const SizedBox(height: 20),
             Row(
               children: [
-                const Icon(Icons.list_alt_rounded, size: 15, color: AppColors.primary),
+                const Icon(
+                  Icons.list_alt_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 8),
-                const Text('الخيارات', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                const Text(
+                  'الخيارات',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
                 const SizedBox(width: 10),
                 const Expanded(child: Divider()),
               ],
             ),
             const SizedBox(height: 4),
-            const Text('اضغط على الدائرة لتحديد الإجابة الصحيحة', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            const Text(
+              'اضغط على الدائرة لتحديد الإجابة الصحيحة',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 12),
             ...List.generate(4, (i) {
               final opt = workingOptions[i];
@@ -134,21 +178,40 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     GestureDetector(
-                      onTap: () => setDialogState(() => selectedCorrectId = opt.id),
+                      onTap: () =>
+                          setDialogState(() => selectedCorrectId = opt.id),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         width: 36,
                         height: 36,
                         margin: const EdgeInsets.only(bottom: 2),
                         decoration: BoxDecoration(
-                          color: isCorrect ? AppColors.statGreen.withValues(alpha: 0.12) : AppColors.background,
+                          color: isCorrect
+                              ? AppColors.statGreen.withValues(alpha: 0.12)
+                              : AppColors.background,
                           shape: BoxShape.circle,
-                          border: Border.all(color: isCorrect ? AppColors.statGreen : AppColors.border, width: isCorrect ? 2 : 1),
+                          border: Border.all(
+                            color: isCorrect
+                                ? AppColors.statGreen
+                                : AppColors.border,
+                            width: isCorrect ? 2 : 1,
+                          ),
                         ),
                         child: Center(
                           child: isCorrect
-                              ? const Icon(Icons.check_rounded, color: AppColors.statGreen, size: 18)
-                              : Text(opt.label, style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700, fontSize: 13)),
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  color: AppColors.statGreen,
+                                  size: 18,
+                                )
+                              : Text(
+                                  opt.label,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
@@ -156,7 +219,8 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
                     Expanded(
                       child: CustomTextField(
                         controller: optionControllers[i],
-                        label: 'الخيار ${opt.label}${isCorrect ? ' ✓ (الإجابة الصحيحة)' : ''}',
+                        label:
+                            'الخيار ${opt.label}${isCorrect ? ' ✓ (الإجابة الصحيحة)' : ''}',
                         hint: 'نص الخيار...',
                       ),
                     ),
@@ -181,16 +245,25 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('حذف السؤال', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'حذف السؤال',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: const Text('هل أنت متأكد من حذف هذا السؤال؟'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(dialogContext);
               cubit.deleteQuestion(id);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('حذف'),
           ),
         ],
@@ -215,23 +288,49 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('أسئلة الاختبار', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 16)),
-            Text(widget.quizTitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            const Text(
+              'أسئلة الاختبار',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
+            Text(
+              widget.quizTitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
           ],
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(left: 16, right: 8, top: 10, bottom: 10),
+            padding: const EdgeInsets.only(
+              left: 16,
+              right: 8,
+              top: 10,
+              bottom: 10,
+            ),
             child: ElevatedButton.icon(
               onPressed: () => _showQuestionForm(),
               icon: const Icon(Icons.add, size: 17),
-              label: const Text('سؤال جديد', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'سؤال جديد',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
           ),
@@ -244,14 +343,19 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
           }
 
           if (state is QuizQuestionsError) {
-            return Center(child: Text(state.message, style: const TextStyle(color: AppColors.danger)));
+            return Center(
+              child: Text(
+                state.message,
+                style: const TextStyle(color: AppColors.danger),
+              ),
+            );
           }
 
           final questions = state is QuizQuestionsLoaded
               ? state.questions
               : state is QuizQuestionsActionInProgress
-                  ? state.questions
-                  : <QuestionModel>[];
+              ? state.questions
+              : <QuestionModel>[];
 
           return questions.isEmpty
               ? _buildEmptyState()
@@ -282,13 +386,30 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
         children: [
           Container(
             padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-            child: const Icon(Icons.quiz_outlined, size: 56, color: AppColors.primary),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.quiz_outlined,
+              size: 56,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(height: 24),
-          const Text('لا توجد أسئلة بعد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          const Text(
+            'لا توجد أسئلة بعد',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
           const SizedBox(height: 8),
-          const Text('أضف السؤال الأول لهذا الاختبار', style: TextStyle(color: AppColors.textSecondary)),
+          const Text(
+            'أضف السؤال الأول لهذا الاختبار',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: () => _showQuestionForm(),
@@ -298,7 +419,9 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ],
@@ -328,7 +451,13 @@ class _QuestionCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,21 +472,47 @@ class _QuestionCard extends StatelessWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    gradient: const LinearGradient(
+                      colors: [AppColors.primary, AppColors.primaryDark],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text('$number', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+                  child: Text(
+                    '$number',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     question.text,
                     textDirection: TextDirection.ltr,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.4),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-                _iconBtn(Icons.edit_outlined, AppColors.statBlue, onEdit, 'تعديل'),
-                _iconBtn(Icons.delete_outline_rounded, AppColors.danger, onDelete, 'حذف'),
+                _iconBtn(
+                  Icons.edit_outlined,
+                  AppColors.statBlue,
+                  onEdit,
+                  'تعديل',
+                ),
+                _iconBtn(
+                  Icons.delete_outline_rounded,
+                  AppColors.danger,
+                  onDelete,
+                  'حذف',
+                ),
               ],
             ),
           ),
@@ -382,11 +537,19 @@ class _QuestionCard extends StatelessWidget {
                 final opt = question.options[i];
                 final isCorrect = opt.id == question.correctOptionId;
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: isCorrect ? AppColors.statGreen.withValues(alpha: 0.1) : AppColors.surface,
+                    color: isCorrect
+                        ? AppColors.statGreen.withValues(alpha: 0.1)
+                        : AppColors.surface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: isCorrect ? AppColors.statGreen : AppColors.border, width: isCorrect ? 1.5 : 1),
+                    border: Border.all(
+                      color: isCorrect ? AppColors.statGreen : AppColors.border,
+                      width: isCorrect ? 1.5 : 1,
+                    ),
                   ),
                   child: Directionality(
                     textDirection: TextDirection.ltr,
@@ -396,10 +559,26 @@ class _QuestionCard extends StatelessWidget {
                           width: 22,
                           height: 22,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: isCorrect ? AppColors.statGreen : AppColors.border, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                            color: isCorrect
+                                ? AppColors.statGreen
+                                : AppColors.border,
+                            shape: BoxShape.circle,
+                          ),
                           child: isCorrect
-                              ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
-                              : Text(opt.label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 13,
+                                  color: Colors.white,
+                                )
+                              : Text(
+                                  opt.label,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -408,8 +587,12 @@ class _QuestionCard extends StatelessWidget {
                             textDirection: TextDirection.ltr,
                             style: TextStyle(
                               fontSize: 14,
-                              color: isCorrect ? AppColors.statGreen : AppColors.textPrimary,
-                              fontWeight: isCorrect ? FontWeight.w700 : FontWeight.w600,
+                              color: isCorrect
+                                  ? AppColors.statGreen
+                                  : AppColors.textPrimary,
+                              fontWeight: isCorrect
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -426,7 +609,12 @@ class _QuestionCard extends StatelessWidget {
     );
   }
 
-  Widget _iconBtn(IconData icon, Color color, VoidCallback onTap, String tooltip) {
+  Widget _iconBtn(
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+    String tooltip,
+  ) {
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -435,7 +623,10 @@ class _QuestionCard extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+          ),
           child: Icon(icon, color: color, size: 17),
         ),
       ),
