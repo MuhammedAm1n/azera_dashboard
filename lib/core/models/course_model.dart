@@ -5,6 +5,7 @@ class CourseModel {
   final String title;
   final String description;
   final String? thumbnailUrl;
+  final String? logoUrl;
   final String universityId;
   final String universityName;
   final String category;
@@ -20,6 +21,7 @@ class CourseModel {
     required this.title,
     required this.description,
     this.thumbnailUrl,
+    this.logoUrl,
     required this.universityId,
     required this.universityName,
     required this.category,
@@ -36,6 +38,7 @@ class CourseModel {
         'title': title,
         'description': description,
         'thumbnailUrl': thumbnailUrl,
+        'logoUrl': logoUrl,
         'universityId': universityId,
         'universityName': universityName,
         'category': category,
@@ -54,6 +57,7 @@ class CourseModel {
       title: map['title'] ?? '',
       description: map['description'] ?? '',
       thumbnailUrl: map['thumbnailUrl'],
+      logoUrl: map['logoUrl'],
       universityId: map['universityId'] ?? '',
       universityName: map['universityName'] ?? '',
       category: map['category'] ?? '',
@@ -70,6 +74,7 @@ class CourseModel {
     String? title,
     String? description,
     String? thumbnailUrl,
+    String? logoUrl,
     String? universityId,
     String? universityName,
     String? category,
@@ -83,6 +88,7 @@ class CourseModel {
         title: title ?? this.title,
         description: description ?? this.description,
         thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+        logoUrl: logoUrl ?? this.logoUrl,
         universityId: universityId ?? this.universityId,
         universityName: universityName ?? this.universityName,
         category: category ?? this.category,

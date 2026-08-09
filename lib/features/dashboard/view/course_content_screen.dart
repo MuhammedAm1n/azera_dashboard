@@ -117,6 +117,8 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
 
     List<PlatformFile>? newPdfFiles;
     PlatformFile? newThumbnail;
+    bool thumbnailDeleted = false;
+    bool pdfsDeleted = false;
 
     showDialog(
       context: context,
@@ -136,13 +138,25 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
               videoUrl: videoUrlController.text.trim(),
               quizId: selectedQuizId,
               chapterId: chapterId,
-              pdfAttachments: lesson?.pdfAttachments ?? const [], // Keep existing for now, add real upload later
-              thumbnailUrl: lesson?.thumbnailUrl,
+              pdfAttachments: pdfsDeleted
+                  ? const []
+                  : (lesson?.pdfAttachments ?? const []),
+              thumbnailUrl: thumbnailDeleted ? null : lesson?.thumbnailUrl,
             );
             if (lesson == null) {
-              cubit.addLesson(chapterId, newLesson, newPdfFiles: newPdfFiles, newThumbnail: newThumbnail);
+              cubit.addLesson(
+                chapterId,
+                newLesson,
+                newPdfFiles: newPdfFiles,
+                newThumbnail: newThumbnail,
+              );
             } else {
-              cubit.updateLesson(chapterId, newLesson, newPdfFiles: newPdfFiles, newThumbnail: newThumbnail);
+              cubit.updateLesson(
+                chapterId,
+                newLesson,
+                newPdfFiles: newPdfFiles,
+                newThumbnail: newThumbnail,
+              );
             }
             Navigator.pop(context);
           },
@@ -177,7 +191,13 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
               allowMultiple: true,
               initialFiles: lesson?.pdfAttachments,
               onFilesPicked: (files) {
-                newPdfFiles = files;
+                if (files.isNotEmpty) {
+                  newPdfFiles = files;
+                  pdfsDeleted = false;
+                } else {
+                  newPdfFiles = null;
+                  pdfsDeleted = true;
+                }
               },
             ),
             const SizedBox(height: 16),
@@ -185,14 +205,18 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
               label: 'صورة مصغرة (Thumbnail)',
               hint: 'صورة تظهر في قائمة الدروس',
               icon: Icons.image_rounded,
-              initialFiles: (lesson?.thumbnailUrl != null && lesson!.thumbnailUrl!.isNotEmpty) 
+              initialFiles:
+                  (lesson?.thumbnailUrl != null &&
+                      lesson!.thumbnailUrl!.isNotEmpty)
                   ? [lesson.thumbnailUrl!.split('/').last] // Dummy file name
                   : null,
               onFilesPicked: (files) {
                 if (files.isNotEmpty) {
                   newThumbnail = files.first;
+                  thumbnailDeleted = false;
                 } else {
                   newThumbnail = null;
+                  thumbnailDeleted = true;
                 }
               },
             ),
@@ -217,25 +241,42 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                 ),
               ),
               initialValue: selectedQuizId,
-              items: [
-                const DropdownMenuItem(value: null, child: Text('بدون اختبار')),
-                // Dynamic — reflects whatever quizzes exist in QuizCubit
-                ...() {
-                  final state = context.read<QuizCubit>().state;
-                  if (state is QuizLoaded) {
-                    return state.quizzes.map(
-                      (q) =>
-                          DropdownMenuItem(value: q.id, child: Text(q.title)),
-                    );
-                  } else if (state is QuizActionInProgress) {
-                    return state.quizzes.map(
-                      (q) =>
-                          DropdownMenuItem(value: q.id, child: Text(q.title)),
-                    );
-                  }
-                  return <DropdownMenuItem<String>>[];
-                }(),
-              ],
+              items: () {
+                final List<DropdownMenuItem<String?>> items = [
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('بدون اختبار'),
+                  ),
+                ];
+
+                bool isFound = false;
+                final state = context.read<QuizCubit>().state;
+
+                Iterable<dynamic> quizzes = [];
+                if (state is QuizLoaded) quizzes = state.quizzes;
+                if (state is QuizActionInProgress) quizzes = state.quizzes;
+
+                for (var q in quizzes) {
+                  if (q.id == selectedQuizId) isFound = true;
+                  items.add(
+                    DropdownMenuItem(value: q.id, child: Text(q.title)),
+                  );
+                }
+
+                if (selectedQuizId != null && !isFound) {
+                  items.add(
+                    DropdownMenuItem(
+                      value: selectedQuizId,
+                      child: const Text(
+                        'اختبار غير متوفر / محذوف',
+                        style: TextStyle(color: AppColors.danger),
+                      ),
+                    ),
+                  );
+                }
+
+                return items;
+              }(),
               onChanged: (v) => setDialogState(() => selectedQuizId = v),
             ),
             const SizedBox(height: 24),
@@ -415,7 +456,7 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
             );
           }
 
-          return chapters.isEmpty
+          final mainContent = chapters.isEmpty
               ? _buildEmptyState()
               : ReorderableListView.builder(
                   padding: const EdgeInsets.symmetric(
@@ -459,6 +500,19 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                     );
                   },
                 );
+
+          return Stack(
+            children: [
+              mainContent,
+              if (state is CourseContentActionInProgress)
+                Positioned.fill(
+                  child: Container(
+                    color: AppColors.background.withValues(alpha: 0.6),
+                    child: const Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+            ],
+          );
         },
       ),
     );

@@ -27,12 +27,13 @@ class CourseCubit extends Cubit<CourseState> {
     );
   }
 
-  Future<void> add(CourseModel course, {Uint8List? imageBytes}) async {
+  Future<void> add(CourseModel course, {Uint8List? imageBytes, Uint8List? logoBytes}) async {
     emit(CourseActionInProgress(_current));
     try {
       var finalCourse = course;
-      if (imageBytes != null) {
-        final url = await _repo.uploadImage('courses', course.title, imageBytes);
+      if (imageBytes != null || logoBytes != null) {
+        final url = imageBytes != null ? await _repo.uploadImage('courses', course.title, imageBytes) : null;
+        final logoUrl = logoBytes != null ? await _repo.uploadImage('course_logos', course.title, logoBytes) : null;
         finalCourse = CourseModel(
           id: course.id,
           title: course.title,
@@ -45,7 +46,8 @@ class CourseCubit extends Cubit<CourseState> {
           isLocked: course.isLocked,
           price: course.price,
           salePrice: course.salePrice,
-          thumbnailUrl: url,
+          thumbnailUrl: url ?? course.thumbnailUrl,
+          logoUrl: logoUrl ?? course.logoUrl,
         );
       }
       await _repo.add(finalCourse);
@@ -54,13 +56,17 @@ class CourseCubit extends Cubit<CourseState> {
     }
   }
 
-  Future<void> update(String id, Map<String, dynamic> data, {Uint8List? imageBytes}) async {
+  Future<void> update(String id, Map<String, dynamic> data, {Uint8List? imageBytes, Uint8List? logoBytes}) async {
     emit(CourseActionInProgress(_current));
     try {
+      final name = data['title'] ?? 'course';
       if (imageBytes != null) {
-        final name = data['title'] ?? 'course';
         final url = await _repo.uploadImage('courses', name, imageBytes);
         data['thumbnailUrl'] = url;
+      }
+      if (logoBytes != null) {
+        final logoUrl = await _repo.uploadImage('course_logos', name, logoBytes);
+        data['logoUrl'] = logoUrl;
       }
       await _repo.update(id, data);
     } catch (e) {

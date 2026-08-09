@@ -32,7 +32,22 @@ class FileUploadWidget extends StatefulWidget {
 
 class _FileUploadWidgetState extends State<FileUploadWidget> {
   List<PlatformFile> _selectedFiles = [];
+  List<String>? _currentInitialFiles;
   bool _isHovering = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentInitialFiles = widget.initialFiles;
+  }
+
+  @override
+  void didUpdateWidget(FileUploadWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialFiles != oldWidget.initialFiles) {
+      _currentInitialFiles = widget.initialFiles;
+    }
+  }
 
   Future<void> _pickFiles() async {
     try {
@@ -74,7 +89,14 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
             ),
             if (widget.isRequired) ...[
               const SizedBox(width: 4),
-              const Text('*', style: TextStyle(color: AppColors.danger, fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text(
+                '*',
+                style: TextStyle(
+                  color: AppColors.danger,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ],
         ),
@@ -89,7 +111,9 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               decoration: BoxDecoration(
-                color: _isHovering ? AppColors.primary.withValues(alpha: 0.02) : AppColors.background,
+                color: _isHovering
+                    ? AppColors.primary.withValues(alpha: 0.02)
+                    : AppColors.background,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: _isHovering ? AppColors.primary : AppColors.border,
@@ -97,7 +121,10 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
                   width: _isHovering ? 2.0 : 1.5,
                 ),
               ),
-              child: (_selectedFiles.isEmpty && (widget.initialFiles == null || widget.initialFiles!.isEmpty))
+              child:
+                  (_selectedFiles.isEmpty &&
+                      (_currentInitialFiles == null ||
+                          _currentInitialFiles!.isEmpty))
                   ? _buildEmptyState()
                   : _buildSelectedFilesState(),
             ),
@@ -123,7 +150,11 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
         RichText(
           textAlign: TextAlign.center,
           text: const TextSpan(
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontFamily: 'Cairo'),
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+              fontFamily: 'Cairo',
+            ),
             children: [
               TextSpan(text: 'اسحب وأفلت أو '),
               TextSpan(
@@ -153,7 +184,11 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
             ),
             child: const Text(
               'يمكن اختيار أكثر من ملف',
-              style: TextStyle(fontSize: 10, color: AppColors.statBlue, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 10,
+                color: AppColors.statBlue,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -170,71 +205,108 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
           children: [
             Text(
               widget.allowMultiple ? 'الملفات المحددة:' : 'الملف المحدد:',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
             ),
             TextButton.icon(
               onPressed: () {
-                setState(() => _selectedFiles.clear());
+                setState(() {
+                  _selectedFiles.clear();
+                  _currentInitialFiles = []; // Clear initial files as well
+                });
                 if (widget.onFilesPicked != null) {
                   widget.onFilesPicked!([]);
                 }
               },
-              icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.danger),
-              label: const Text('إزالة', style: TextStyle(color: AppColors.danger, fontSize: 12)),
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: AppColors.danger,
+              ),
+              label: const Text(
+                'إزالة',
+                style: TextStyle(color: AppColors.danger, fontSize: 12),
+              ),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-            )
+            ),
           ],
         ),
         const SizedBox(height: 12),
-        if (widget.initialFiles != null && _selectedFiles.isEmpty)
-          ...widget.initialFiles!.map((url) => Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Row(
-                  children: [
-                    const Icon(Icons.insert_drive_file_rounded, size: 18, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _getFriendlyName(url),
-                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'مرفق سابقاً',
-                      style: TextStyle(fontSize: 11, color: AppColors.textMuted),
-                    ),
-                  ],
-                ),
-              )),
-        ..._selectedFiles.map((file) => Padding(
+        if (_currentInitialFiles != null && _selectedFiles.isEmpty)
+          ..._currentInitialFiles!.map(
+            (url) => Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Row(
                 children: [
-                  const Icon(Icons.insert_drive_file_rounded, size: 18, color: AppColors.primary),
+                  const Icon(
+                    Icons.insert_drive_file_rounded,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      file.name,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                      _getFriendlyName(url),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    _formatBytes(file.size, 2),
-                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  const Text(
+                    'مرفق سابقاً',
+                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                   ),
                 ],
               ),
-            )),
+            ),
+          ),
+        ..._selectedFiles.map(
+          (file) => Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.insert_drive_file_rounded,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    file.name,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  _formatBytes(file.size, 2),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

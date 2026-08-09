@@ -4,6 +4,9 @@ import '../../../core/theme/app_colors.dart';
 import '../cubit/banner_cubit.dart';
 import '../repository/banner_repository.dart';
 import 'banner_settings_screen.dart';
+import '../cubit/whatsapp_settings_cubit.dart';
+import '../repository/whatsapp_settings_repository.dart';
+import 'whatsapp_settings_screen.dart';
 
 // ─── Settings Screen ──────────────────────────────────────────────────────────
 /// A split-panel settings hub.
@@ -25,6 +28,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: 'تعديل البانر',
       description: 'تغيير صورة البانر الرئيسي في التطبيق',
       color: AppColors.statPurple,
+    ),
+    _SettingsSection(
+      icon: Icons.chat_bubble_rounded,
+      title: 'إعدادات واتساب',
+      description: 'تغيير رقم واتساب الخاص بالدعم الفني',
+      color: AppColors.success,
     ),
     // Add more settings sections here in the future.
   ];
@@ -75,6 +84,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       0 => BlocProvider(
           create: (_) => BannerCubit(repository: BannerRepository()),
           child: const BannerSettingsScreen(),
+        ),
+      1 => BlocProvider(
+          create: (_) => WhatsappSettingsCubit(repository: WhatsappSettingsRepository()),
+          child: const WhatsappSettingsScreen(),
         ),
       _ => const SizedBox.shrink(),
     };

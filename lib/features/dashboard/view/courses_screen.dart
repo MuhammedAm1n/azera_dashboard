@@ -56,6 +56,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
     );
 
     Uint8List? selectedImage;
+    Uint8List? selectedLogo;
 
     showDialog(
       context: context,
@@ -99,18 +100,24 @@ class _CoursesScreenState extends State<CoursesScreen> {
                       'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=80',
                 ),
                 imageBytes: selectedImage,
+                logoBytes: selectedLogo,
               );
             } else {
-              cubit.update(course.id, {
-                'title': title,
-                'description': descController.text.trim(),
-                'universityId': selectedUniversityId,
-                'universityName': selectedUni.name,
-                'category': category,
-                'price': price,
-                'salePrice': salePrice,
-                'isLocked': isLocked,
-              }, imageBytes: selectedImage);
+              cubit.update(
+                course.id,
+                {
+                  'title': title,
+                  'description': descController.text.trim(),
+                  'universityId': selectedUniversityId,
+                  'universityName': selectedUni.name,
+                  'category': category,
+                  'price': price,
+                  'salePrice': salePrice,
+                  'isLocked': isLocked,
+                },
+                imageBytes: selectedImage,
+                logoBytes: selectedLogo,
+              );
             }
             Navigator.pop(dialogContext);
           },
@@ -209,8 +216,21 @@ class _CoursesScreenState extends State<CoursesScreen> {
             ),
             const SizedBox(height: 16),
             FileUploadWidget(
+              label: 'شعار الكورس  (Logo)',
+              hint: '',
+              icon: Icons.store_rounded,
+              onFilesPicked: (files) {
+                if (files.isNotEmpty) {
+                  selectedLogo = files.first.bytes;
+                } else {
+                  selectedLogo = null;
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            FileUploadWidget(
               label: 'صورة مصغرة للكورس (Thumbnail)',
-              hint: 'قم برفع صورة تعبر عن الكورس',
+              hint: '',
               icon: Icons.image_outlined,
               onFilesPicked: (files) {
                 if (files.isNotEmpty) {

@@ -31,7 +31,8 @@ class CourseContentCubit extends Cubit<CourseContentState> {
   Future<void> addChapter(ChapterModel chapter) async {
     emit(CourseContentActionInProgress(_current));
     try {
-      await _repo.addChapter(_courseId, chapter);
+      final newOrder = _current.length;
+      await _repo.addChapter(_courseId, chapter.copyWith(order: newOrder));
     } catch (e) {
       emit(CourseContentError(e.toString()));
     }
@@ -59,6 +60,7 @@ class CourseContentCubit extends Cubit<CourseContentState> {
   }
 
   Future<void> reorderChapters(List<ChapterModel> chapters) async {
+    _current = chapters; // Optimistic update to prevent UI flicker
     emit(CourseContentActionInProgress(_current));
     try {
       await _repo.reorderChapters(_courseId, chapters);
@@ -75,8 +77,15 @@ class CourseContentCubit extends Cubit<CourseContentState> {
   }) async {
     emit(CourseContentActionInProgress(_current));
     try {
+      int newOrder = 0;
+      try {
+        final targetChapter = _current.firstWhere((c) => c.id == chapterId);
+        newOrder = targetChapter.lessons.length;
+      } catch (_) {}
+
+      final lessonWithOrder = lesson.copyWith(order: newOrder);
       final updatedLesson = await _processFiles(
-        lesson,
+        lessonWithOrder,
         newPdfFiles,
         newThumbnail,
       );
