@@ -101,7 +101,9 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
           ],
         ),
       ),
-    );
+    ).then((_) {
+      titleController.dispose();
+    });
   }
 
   // ─── Lesson Form ─────────────────────────────────────────────────────────────
@@ -301,7 +303,10 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
           ],
         ),
       ),
-    );
+    ).then((_) {
+      titleController.dispose();
+      videoUrlController.dispose();
+    });
   }
 
   // ─── Delete confirmation ──────────────────────────────────────────────────────

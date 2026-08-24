@@ -64,6 +64,16 @@ class _StatsGrid extends StatelessWidget {
         final count = constraints.maxWidth > 1100
             ? 4
             : (constraints.maxWidth > 700 ? 2 : 1);
+
+        if (state is DashboardError) {
+          return Center(
+            child: Text(
+              (state as DashboardError).message,
+              style: const TextStyle(color: AppColors.danger),
+            ),
+          );
+        }
+
         return GridView.count(
           crossAxisCount: count,
           crossAxisSpacing: 20,
@@ -71,12 +81,12 @@ class _StatsGrid extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           childAspectRatio: 2.0,
-          children: isLoading
+          children: isLoading || loaded == null
               ? List.generate(4, (index) => const _StatCardSkeleton())
               : [
                   StatCard(
                     title: 'الجامعات',
-                    value: '${loaded!.universities}',
+                    value: '${loaded.universities}',
                     icon: Icons.account_balance_rounded,
                     iconColor: AppColors.statPurple,
                     onTap: () => onNavigate(1),

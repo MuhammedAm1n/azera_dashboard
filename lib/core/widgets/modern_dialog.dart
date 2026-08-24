@@ -7,6 +7,7 @@ class ModernDialog extends StatelessWidget {
   final VoidCallback onSave;
   final String saveLabel;
   final double width;
+  final bool isLoading;
 
   const ModernDialog({
     super.key,
@@ -15,6 +16,7 @@ class ModernDialog extends StatelessWidget {
     required this.onSave,
     this.saveLabel = 'حفظ التغييرات',
     this.width = 520,
+    this.isLoading = false,
   });
 
   @override
@@ -98,7 +100,7 @@ class ModernDialog extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: isLoading ? null : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.textSecondary,
                       side: const BorderSide(color: AppColors.border),
@@ -109,7 +111,7 @@ class ModernDialog extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton(
-                    onPressed: onSave,
+                    onPressed: isLoading ? null : onSave,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -118,7 +120,13 @@ class ModernDialog extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       shadowColor: AppColors.primary.withValues(alpha: 0.3),
                     ),
-                    child: Text(saveLabel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    child: isLoading 
+                        ? const SizedBox(
+                            width: 20, 
+                            height: 20, 
+                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
+                          )
+                        : Text(saveLabel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   ),
                 ],
               ),

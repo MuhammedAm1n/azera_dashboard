@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:file_picker/file_picker.dart';
+import '../../../core/services/firestore_service.dart';
 import '../../../core/models/quiz_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_text_field.dart';
@@ -31,14 +33,15 @@ class QuizQuestionsScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) =>
           QuizQuestionsCubit(repository: QuizRepository(), quizId: quizId),
-      child: _QuizQuestionsView(quizTitle: quizTitle),
+      child: _QuizQuestionsView(quizId: quizId, quizTitle: quizTitle),
     );
   }
 }
 
 class _QuizQuestionsView extends StatefulWidget {
+  final String quizId;
   final String quizTitle;
-  const _QuizQuestionsView({required this.quizTitle});
+  const _QuizQuestionsView({required this.quizId, required this.quizTitle});
 
   @override
   State<_QuizQuestionsView> createState() => _QuizQuestionsViewState();
@@ -46,19 +49,20 @@ class _QuizQuestionsView extends StatefulWidget {
 
 class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
   void _showQuestionForm({QuestionModel? question}) {
-    final List<AnswerOption> workingOptions = question != null
-        ? List<AnswerOption>.from(question.options)
-        : _blankOptions();
+    final List<AnswerOption> workingOptions = _blankOptions();
+    String selectedCorrectId = workingOptions.first.id;
 
-    while (workingOptions.length < 4) {
-      final i = workingOptions.length;
-      workingOptions.add(
-        AnswerOption(
-          id: _optId(i),
-          label: String.fromCharCode(65 + i),
-          text: '',
-        ),
-      );
+    if (question != null) {
+      for (int i = 0; i < question.options.length && i < 4; i++) {
+        workingOptions[i] = AnswerOption(
+          id: workingOptions[i].id,
+          label: workingOptions[i].label,
+          text: question.options[i].text,
+        );
+        if (question.correctOptionId == question.options[i].id) {
+          selectedCorrectId = workingOptions[i].id;
+        }
+      }
     }
 
     final List<TextEditingController> optionControllers = workingOptions
@@ -69,17 +73,21 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
       text: question?.text ?? '',
     );
 
-    String selectedCorrectId =
-        question?.correctOptionId ?? workingOptions.first.id;
     final cubit = context.read<QuizQuestionsCubit>();
+
+    PlatformFile? selectedImage;
+    bool isUploading = false;
+    String? currentImageUrl = question?.imageUrl;
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (stateContext, setDialogState) => ModernDialog(
           title: question == null ? 'إضافة سؤال جديد' : 'تعديل السؤال',
           width: 620,
-          onSave: () {
+          isLoading: isUploading,
+          onSave: () async {
             final List<AnswerOption> savedOptions = [];
             for (int i = 0; i < 4; i++) {
               final text = optionControllers[i].text.trim();
@@ -109,24 +117,43 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
                 ? 'سؤال جديد'
                 : textController.text.trim();
 
-            if (question == null) {
-              cubit.addQuestion(
-                QuestionModel(
-                  id: '',
-                  text: text,
-                  options: savedOptions,
-                  correctOptionId: selectedCorrectId,
-                  imageUrl: null,
-                ),
+            setDialogState(() => isUploading = true);
+
+            try {
+              if (selectedImage != null && selectedImage!.bytes != null) {
+                final path =
+                    'quizzes/${widget.quizId}/${DateTime.now().millisecondsSinceEpoch}_${selectedImage!.name}';
+                currentImageUrl = await FirestoreService.instance.uploadFile(
+                  selectedImage!.bytes!,
+                  path,
+                );
+              }
+
+              if (question == null) {
+                cubit.addQuestion(
+                  QuestionModel(
+                    id: '',
+                    text: text,
+                    options: savedOptions,
+                    correctOptionId: selectedCorrectId,
+                    imageUrl: currentImageUrl,
+                  ),
+                );
+              } else {
+                cubit.updateQuestion(question.id, {
+                  'text': text,
+                  'options': savedOptions.map((o) => o.toMap()).toList(),
+                  'correctOptionId': selectedCorrectId,
+                  'imageUrl': currentImageUrl,
+                });
+              }
+              Navigator.pop(context);
+            } catch (e) {
+              setDialogState(() => isUploading = false);
+              ScaffoldMessenger.of(dialogContext).showSnackBar(
+                SnackBar(content: Text('حدث خطأ أثناء رفع الصورة: $e')),
               );
-            } else {
-              cubit.updateQuestion(question.id, {
-                'text': text,
-                'options': savedOptions.map((o) => o.toMap()).toList(),
-                'correctOptionId': selectedCorrectId,
-              });
             }
-            Navigator.pop(context);
           },
           children: [
             CustomTextField(
@@ -137,10 +164,17 @@ class _QuizQuestionsViewState extends State<_QuizQuestionsView> {
               isRequired: true,
             ),
             const SizedBox(height: 16),
-            const FileUploadWidget(
+            FileUploadWidget(
               label: 'صورة توضيحية (اختياري)',
               hint: 'أضف صورة مرتبطة بالسؤال',
               icon: Icons.image_outlined,
+              initialFiles: currentImageUrl != null ? [currentImageUrl!] : null,
+              onFilesPicked: (files) {
+                setDialogState(() {
+                  selectedImage = files.isNotEmpty ? files.first : null;
+                  if (files.isEmpty) currentImageUrl = null;
+                });
+              },
             ),
             const SizedBox(height: 20),
             Row(
@@ -490,15 +524,42 @@ class _QuestionCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text(
-                    question.text,
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      height: 1.4,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        question.text,
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                          height: 1.4,
+                        ),
+                      ),
+                      if (question.imageUrl != null &&
+                          question.imageUrl!.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            question.imageUrl!,
+                            height: 140,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.centerLeft,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Text(
+                                  'خطأ في تحميل الصورة',
+                                  style: TextStyle(
+                                    color: AppColors.danger,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 _iconBtn(

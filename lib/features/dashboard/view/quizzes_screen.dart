@@ -24,18 +24,18 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       text: isEdit && quiz != null ? '${quiz.durationMinutes}' : '',
     );
 
+    final cubit = context.read<QuizCubit>();
+
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => ModernDialog(
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (stateContext, setDialogState) => ModernDialog(
           title: isEdit ? 'تعديل الاختبار' : 'إضافة اختبار جديد',
           onSave: () {
             final title = titleController.text.trim();
             final durationMinutes = int.tryParse(durationMinutesController.text.trim()) ?? 15;
             
             if (title.isEmpty) return;
-            
-            final cubit = context.read<QuizCubit>();
 
             if (!isEdit) {
               cubit.addQuiz(QuizModel(
@@ -50,7 +50,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 'durationMinutes': durationMinutes,
               });
             }
-            Navigator.pop(context);
+            Navigator.pop(dialogContext);
           },
           children: [
             CustomTextField(
@@ -80,7 +80,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   void _confirmDelete(String id, String title) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'تأكيد الحذف',
@@ -89,12 +89,12 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         content: Text('هل أنت متأكد من حذف "$title"؟'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('إلغاء'),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               context.read<QuizCubit>().deleteQuiz(id);
             },
             style: ElevatedButton.styleFrom(
