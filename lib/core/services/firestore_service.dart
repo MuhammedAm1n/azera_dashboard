@@ -82,8 +82,31 @@ class FirestoreService {
       .snapshots()
       .map((s) => s.docs.map(RequestModel.fromDoc).toList());
 
-  Future<void> updateRequestStatus(String id, RequestStatus status) =>
-      _requests.doc(id).update({'status': status.name});
+  Future<void> updateRequestStatus(String id, RequestStatus status) async {
+    final reqDoc = await _requests.doc(id).get();
+    if (!reqDoc.exists) return;
+
+    final data = reqDoc.data()!;
+    final oldStatus = data['status'] as String?;
+    final courseId = data['courseId'] as String?;
+
+    final batch = _db.batch();
+    batch.update(_requests.doc(id), {'status': status.name});
+
+    if (courseId != null && courseId.isNotEmpty) {
+      if (status.name == 'approved' && oldStatus != 'approved') {
+        batch.update(_courses.doc(courseId), {
+          'enrolledCount': FieldValue.increment(1),
+        });
+      } else if (oldStatus == 'approved' && status.name != 'approved') {
+        batch.update(_courses.doc(courseId), {
+          'enrolledCount': FieldValue.increment(-1),
+        });
+      }
+    }
+
+    await batch.commit();
+  }
 
   // ── Dashboard stats ───────────────────────────────────────────────────────
 

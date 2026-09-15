@@ -120,9 +120,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
 
         final isLoading = state is QuizLoading;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Wrap(
               spacing: 16,
               runSpacing: 16,
@@ -217,7 +219,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 },
               ),
           ],
-        );
+        ));
       },
     );
   }

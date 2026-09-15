@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -10,11 +11,89 @@ class CourseRepository {
   final FirebaseFirestore _db;
 
   CollectionReference<Map<String, dynamic>> get _col => _db.collection('courses');
+  CollectionReference<Map<String, dynamic>> get _requests =>
+      _db.collection('requests');
 
-  Stream<List<CourseModel>> watchAll() => _col
-      .orderBy('title')
-      .snapshots()
-      .map((s) => s.docs.map(CourseModel.fromDoc).toList());
+  /// Live student count = approved requests per course (source of truth).
+  /// Also heals drifted `enrolledCount` on course docs.
+  Stream<List<CourseModel>> watchAll() {
+    QuerySnapshot<Map<String, dynamic>>? coursesSnap;
+    QuerySnapshot<Map<String, dynamic>>? approvedSnap;
+
+    late final StreamController<List<CourseModel>> controller;
+    StreamSubscription? coursesSub;
+    StreamSubscription? approvedSub;
+    var syncing = false;
+
+    Future<void> emitMerged() async {
+      if (coursesSnap == null || approvedSnap == null) return;
+      if (controller.isClosed) return;
+
+      final counts = <String, int>{};
+      for (final doc in approvedSnap!.docs) {
+        final courseId = doc.data()['courseId'] as String? ?? '';
+        if (courseId.isEmpty) continue;
+        counts[courseId] = (counts[courseId] ?? 0) + 1;
+      }
+
+      final courses = coursesSnap!.docs.map((doc) {
+        final course = CourseModel.fromDoc(doc);
+        return course.copyWith(enrolledCount: counts[course.id] ?? 0);
+      }).toList();
+
+      controller.add(courses);
+
+      if (syncing) return;
+      final drifted = <({String id, int count})>[];
+      for (final doc in coursesSnap!.docs) {
+        final stored = (doc.data()['enrolledCount'] as num?)?.toInt() ?? 0;
+        final live = counts[doc.id] ?? 0;
+        if (stored != live) drifted.add((id: doc.id, count: live));
+      }
+      if (drifted.isEmpty) return;
+
+      syncing = true;
+      try {
+        final batch = _db.batch();
+        for (final item in drifted) {
+          batch.update(_col.doc(item.id), {'enrolledCount': item.count});
+        }
+        await batch.commit();
+      } catch (_) {
+        // Display already uses live counts; healing is best-effort.
+      } finally {
+        syncing = false;
+      }
+    }
+
+    controller = StreamController<List<CourseModel>>(
+      onListen: () {
+        coursesSub = _col.orderBy('title').snapshots().listen(
+          (snap) {
+            coursesSnap = snap;
+            emitMerged();
+          },
+          onError: controller.addError,
+        );
+        approvedSub = _requests
+            .where('status', isEqualTo: 'approved')
+            .snapshots()
+            .listen(
+          (snap) {
+            approvedSnap = snap;
+            emitMerged();
+          },
+          onError: controller.addError,
+        );
+      },
+      onCancel: () {
+        coursesSub?.cancel();
+        approvedSub?.cancel();
+      },
+    );
+
+    return controller.stream;
+  }
 
   Future<void> add(CourseModel course) async {
     final ref = _col.doc();

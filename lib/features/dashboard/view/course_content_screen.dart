@@ -144,6 +144,7 @@ class _CourseContentScreenState extends State<CourseContentScreen> {
                   ? const []
                   : (lesson?.pdfAttachments ?? const []),
               thumbnailUrl: thumbnailDeleted ? null : lesson?.thumbnailUrl,
+              order: lesson?.order ?? 0,
             );
             if (lesson == null) {
               cubit.addLesson(
